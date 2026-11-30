@@ -7,6 +7,8 @@
 
 EarlyBird sends you a Telegram alert within minutes of a matching job going live on a company's careers page, with your match score and the skills you're missing.
 
+**Sibling project:** [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling) helps with the next step: free AI mock interviews tailored to the role and your resume, with scored feedback on every answer. EarlyBird finds the job, and Fledgling gets you ready for its interview.
+
 > **Status:** live. Try the bot [@EarlyBirdJobsBot](https://t.me/EarlyBirdJobsBot) and the website <https://earlybird-22ht.onrender.com>, which run on Render's free tier and watch 342 companies that hire in India. What changed in each version is in [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/yuvrajtiwary-bitmesraece/earlybird/releases). The full design is in [docs/earlybird-spec.md](docs/earlybird-spec.md); design decisions and trade-offs are in [docs/interview-notes.md](docs/interview-notes.md).
 
 ## How it works
