@@ -26,8 +26,10 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
@@ -38,6 +40,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 class WebIT {
 
 
+    @Autowired ObjectProvider<BuildProperties> buildProperties;
     @Autowired PublicStatsRepository stats;
     @Autowired PublicData data;
     @Autowired BoardRepository boards;
@@ -162,9 +165,16 @@ class WebIT {
             assertThat(response.headers().firstValue("X-Content-Type-Options")).hasValue("nosniff");
             assertThat(response.headers().firstValue("Referrer-Policy")).hasValue("strict-origin-when-cross-origin");
         }
-        assertThat(get("/").body()).contains("boards checked", "https://t.me/EarlyBirdTestBot");
+        assertThat(get("/").body()).contains("boards checked", "https://t.me/EarlyBirdTestBot",
+                "https://ai-mock-interview-dev2.vercel.app/");
         assertThat(get("/stats").body()).contains("<svg").containsPattern("(<rect[^>]*class=\"bar[^\"]*\"[^>]*>[\\s\\S]*?){28}");
-        assertThat(get("/status").body()).contains("Database", "OK", "not used (in-process event bus)");
+        HttpResponse<String> status = get("/status");
+        assertThat(status.body()).contains("Database", "OK", "not used (in-process event bus)")
+                .doesNotContain(WebController.GITHUB + "/commit/");
+        BuildProperties build = buildProperties.getIfAvailable();
+        if (build != null) {
+            assertThat(status.body()).contains("Version", build.getVersion());
+        }
     }
 
     @Test
