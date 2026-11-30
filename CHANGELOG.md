@@ -15,7 +15,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 ## [Unreleased]
 
 ### Added
-- A robots.txt file asks crawlers to skip API, monitoring and webhook routes.
+- `robots.txt` asks crawlers to skip the API, monitoring and webhook routes
+  ([#61](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/61)).
 - Limits that keep the free-tier service up as traffic grows ([#56](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/56)):
   - per-address and daily limits on the website, API and images;
   - year-long caching for versioned images;
