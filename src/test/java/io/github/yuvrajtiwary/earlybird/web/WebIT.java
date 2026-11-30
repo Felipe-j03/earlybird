@@ -202,6 +202,16 @@ class WebIT {
                 .contains("max-age=86400").doesNotContain("immutable");
     }
 
+    @Test
+    void robotsExcludesOnlyNonPageEndpoints() throws Exception {
+        HttpResponse<String> response = get("/robots.txt");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
+                value -> assertThat(value.split(";", 2)[0]).isEqualTo("text/plain"));
+        assertThat(response.body().lines().toList()).containsExactly(
+                "User-agent: *", "Disallow: /api/", "Disallow: /actuator/", "Disallow: /internal/", "Disallow: /telegram/");
+    }
+
     private HttpResponse<String> get(String path, String... headers) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET();
         for (int i = 0; i < headers.length; i += 2) {

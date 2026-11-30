@@ -19,6 +19,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   EarlyBird's sibling for practicing the interview ([#77](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/77)).
 - `/status` shows the running version and links the short commit hash to GitHub when build metadata is available
   ([#26](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/26)).
+- `robots.txt` asks crawlers to skip the API, monitoring and webhook routes
+  ([#61](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/61)).
 
 ## [1.3.0] - 2026-11-30
 
