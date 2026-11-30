@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Stats', false)}"></head>
 <body>
-<header th:replace="~{fragments :: nav}"></header>
-<main>
+<header th:replace="~{fragments :: nav('/stats')}"></header>
+<main id="content" tabindex="-1">
   <h1>Stats</h1>
 
   <section>

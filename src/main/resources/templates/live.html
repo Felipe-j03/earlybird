@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Live postings', true)}"></head>
 <body>
-<header th:replace="~{fragments :: nav}"></header>
-<main>
+<header th:replace="~{fragments :: nav('/live')}"></header>
+<main id="content" tabindex="-1">
   <h1>Latest postings</h1>
   <p class="muted">The 50 newest open jobs found on the boards we check. This page refreshes every minute.</p>
   <nav class="filters">

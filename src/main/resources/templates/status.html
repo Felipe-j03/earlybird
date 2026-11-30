@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Status', false)}"></head>
 <body>
-<header th:replace="~{fragments :: nav}"></header>
-<main>
+<header th:replace="~{fragments :: nav('/status')}"></header>
+<main id="content" tabindex="-1">
   <h1>Status</h1>
   <table>
     <tr><td>Database</td><td th:text="${status.database()} ? 'OK' : 'unreachable'">OK</td></tr>
