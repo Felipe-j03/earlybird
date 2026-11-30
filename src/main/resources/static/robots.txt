@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /actuator/
+Disallow: /internal/
+Disallow: /telegram/
