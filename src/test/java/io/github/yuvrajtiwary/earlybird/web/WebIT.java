@@ -172,7 +172,7 @@ class WebIT {
             assertThat(response.headers().firstValue("Referrer-Policy")).hasValue("strict-origin-when-cross-origin");
         }
         // The home page lists the newest postings too, so their text must be escaped there as well.
-        assertThat(get("/").body()).contains("boards checked", "https://t.me/EarlyBirdTestBot",
+        assertThat(get("/").body()).contains("open tech roles in the live feed", "https://t.me/EarlyBirdTestBot",
                 "https://ai-mock-interview-dev2.vercel.app/").doesNotContain("<script>");
         assertThat(get("/stats").body()).contains("<svg").containsPattern("(<rect[^>]*class=\"bar[^\"]*\"[^>]*>[\\s\\S]*?){28}");
         HttpResponse<String> status = get("/status");
