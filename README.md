@@ -13,7 +13,7 @@ EarlyBird sends you a Telegram alert within minutes of a matching job going live
 
 ## How it works
 
-1. **Poll:** EarlyBird checks 342 companies' Greenhouse, Lever, Ashby and Keka job boards for new postings. Boards that recently posted an India or remote job are checked every 3 minutes, and the rest every 9 to 30 minutes, within an hourly budget that keeps the app inside Render's free bandwidth (see [Scheduling](#scheduling-and-maintenance)).
+1. **Poll:** EarlyBird checks over 600 companies' Greenhouse, Lever, Ashby and Keka job boards for new postings. Boards that post fresher tech jobs come first, then boards that recently posted an India or remote tech job, every 3 to 6 minutes; the rest every 9 to 30 minutes, within an hourly budget that keeps the app inside Render's free bandwidth (see [Scheduling](#scheduling-and-maintenance)).
 2. **Tag:** Gemini reads each new posting and extracts role, seniority, years of experience, location, work mode and skills.
 3. **Match:** each posting is scored against every user's roles, locations, experience and skills.
 4. **Alert:** good matches go out on Telegram at once, with **Apply** and feedback buttons; the rest arrive in a daily digest at 20:00 IST. On a day with nothing for the digest, a short note says how many new postings were checked, so a quiet day doesn't look like a stopped bot.
@@ -188,6 +188,7 @@ Read-only and no login, in the bot's navy and alpenglow look. The only JavaScrip
 - **Locks:** Redis `SET NX PX`, released only by its owner. When Redis is off or down, a Postgres advisory lock takes over; Postgres frees it if the process dies.
 - **Locally** (`SCHEDULER_MODE=internal`), the same jobs run on timers inside the app, through the same locks.
 - **Check intervals follow the jobs (issue #18).** Render's free plan includes 5 GB of outbound traffic a month, and database queries and API calls count. Checking all 342 boards every 3 minutes measured ~7 MB/h (~5.2 GB/month) for about one new job an hour. So at the start of every tick, boards with a live India or remote job in the last 7 days keep their fastest interval (3 minutes; Keka 12), and the rest are checked every 9 minutes, or less often down to every 30 when `POLLER_CHECKS_PER_HOUR` (default 3,000, ~2.9 GB/month) needs it. Intervals are whole 3-minute ticks, because a board is due at most 30 s early: a 10-minute interval would really mean 12. `ADAPTIVE_SCHEDULING=false` checks every board at its fastest interval.
+- **Fresher boards first (issue #100).** Only tech jobs make a board hot; a sales job doesn't. Boards with a fresher-friendly, junior, new-grad or intern tech job in India or remote (open now, or first seen in the last 30 days) form a top tier with up to 30% of the budget, then hot boards, then quiet ones. On 2026-12-01: 117 fresher, 63 hot, 443 quiet boards; fresher and hot every 6 minutes, quiet every 21 (was 27), ~2,540 checks an hour.
 - **Failing boards back off:** the n-th failure in a row waits the board's check interval × 2^(n−1) (3, 6, 12… minutes for a 3-minute board), at most an hour. The 20th disables the board and tells the admin; maintenance re-enables it if it answers again.
 - **Admin notices** also cover 3 failed ticks in a row, and more than 20% of boards failing.
 - **Crashes are visible (issue #54).**
