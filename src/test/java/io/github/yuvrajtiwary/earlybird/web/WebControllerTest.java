@@ -2,6 +2,9 @@ package io.github.yuvrajtiwary.earlybird.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.thymeleaf.context.Context;
@@ -61,5 +64,26 @@ class WebControllerTest {
 
         assertThat(engine.process("status", context)).contains("commit <a", "0123456",
                 WebController.GITHUB + "/commit/" + SHA).doesNotContain("Version");
+    }
+
+    @Test
+    void theHomePageListsTheNewestTechJobsInIndia() {
+        List<PublicData.LiveRow> newestFirst = new ArrayList<>();
+        newestFirst.add(row("Regional Sales Director", "other", "Mumbai, IN"));
+        newestFirst.add(row("Still being tagged", null, "Pune"));
+        newestFirst.add(row("Backend Engineer, London", "backend", "London, GB"));
+        newestFirst.add(row("Backend Engineer, Indianapolis", "backend", "Indianapolis, IN"));
+        for (int i = 1; i <= 6; i++) {
+            newestFirst.add(row("Engineer " + i, i % 2 == 0 ? "frontend" : "backend", "Bengaluru, Karnataka, IN"));
+        }
+
+        assertThat(WebController.newestTechJobsInIndia(newestFirst)).extracting(PublicData.LiveRow::title)
+                .containsExactly("Engineer 1", "Engineer 2", "Engineer 3", "Engineer 4", "Engineer 5");
+        assertThat(WebController.newestTechJobsInIndia(List.of(row("Sales", "other", "Pune")))).isEmpty();
+    }
+
+    private static PublicData.LiveRow row(String title, String role, String location) {
+        return new PublicData.LiveRow("Acme", title, location, "", role, "just now", "https://jobs.example.com/1",
+                Instant.parse("2026-12-01T00:00:00Z"));
     }
 }
