@@ -14,6 +14,10 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 
 ## [Unreleased]
 
+### Fixed
+- The board validation CSV quotes company names and messages containing commas, quotes or line breaks
+  ([#70](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/70)).
+
 ### Added
 - The home page, the footer and the README link to [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling),
   EarlyBird's sibling for practicing the interview ([#77](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/77)).

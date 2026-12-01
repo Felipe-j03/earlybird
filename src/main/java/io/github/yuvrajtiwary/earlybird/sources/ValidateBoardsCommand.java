@@ -75,16 +75,16 @@ public final class ValidateBoardsCommand {
         }
     }
 
-    private static void writeReports(Path outDir, List<Report> reports) throws IOException {
+    static void writeReports(Path outDir, List<Report> reports) throws IOException {
         Files.createDirectories(outDir);
         List<String> lines = new ArrayList<>();
         lines.add("source,token,company,status,jobs,india_or_remote_jobs,millis,message");
         reports.stream()
                 .sorted(Comparator.comparing((Report r) -> r.status()).thenComparing(r -> r.board().company()))
                 .forEach(r -> lines.add(String.join(",", lower(r.board().source()), r.board().token(),
-                        r.board().company(), r.status().name(), String.valueOf(r.jobs()),
+                        csvField(r.board().company()), r.status().name(), String.valueOf(r.jobs()),
                         String.valueOf(r.indiaOrRemoteJobs()), String.valueOf(r.millis()),
-                        csvSafe(r.message()))));
+                        csvField(r.message()))));
         Files.write(outDir.resolve("board-validation.csv"), lines, StandardCharsets.UTF_8);
 
         List<String> valid = new ArrayList<>();
@@ -102,8 +102,15 @@ public final class ValidateBoardsCommand {
         return e.name().toLowerCase();
     }
 
-    private static String csvSafe(String s) {
-        return s == null ? "" : s.replace(',', ';').replace('\n', ' ');
+    private static String csvField(String value) {
+        if (value == null) {
+            return "";
+        }
+        if (value.indexOf(',') < 0 && value.indexOf('"') < 0 && value.indexOf('\n') < 0
+                && value.indexOf('\r') < 0) {
+            return value;
+        }
+        return '"' + value.replace("\"", "\"\"") + '"';
     }
 
     private static String option(String[] args, String prefix) {
