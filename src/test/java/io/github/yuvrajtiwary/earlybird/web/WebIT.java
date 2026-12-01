@@ -212,6 +212,23 @@ class WebIT {
                 "User-agent: *", "Disallow: /api/", "Disallow: /actuator/", "Disallow: /internal/", "Disallow: /telegram/");
     }
 
+    @Test
+    void sharedPagesDescribeTheirOwnTitleAndUrl() throws Exception {
+        for (String path : List.of("/", "/privacy")) {
+            var response = get(path);
+            assertThat(response.statusCode()).isEqualTo(200);
+            var page = org.jsoup.Jsoup.parse(response.body());
+            String title = path.equals("/") ? "Job alerts on Telegram · EarlyBird" : "Privacy · EarlyBird";
+            assertThat(page.select("meta[property=og:title]").attr("content")).isEqualTo(title);
+            assertThat(page.select("meta[property=og:url]").attr("content")).isEqualTo("https://earlybird.test" + path);
+            assertThat(page.select("meta[property=og:image]").attr("content"))
+                    .startsWith("https://earlybird.test/cards/welcome.png?v=");
+            assertThat(page.select("meta[property=og:description]").attr("content"))
+                    .isNotBlank().isEqualTo(page.select("meta[name=description]").attr("content"));
+            assertThat(page.select("meta[name=twitter:card]").attr("content")).isEqualTo("summary_large_image");
+        }
+    }
+
     private HttpResponse<String> get(String path, String... headers) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET();
         for (int i = 0; i < headers.length; i += 2) {
