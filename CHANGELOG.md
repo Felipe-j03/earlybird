@@ -48,6 +48,9 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   ([#102](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/102)).
 
 ### Changed
+- Boards that post fresher, junior and intern tech jobs are checked first, and only tech jobs make a board busy,
+  so the same hourly check budget goes to the jobs users want. Quiet boards are checked more often too, every 21
+  minutes instead of 27 ([#100](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/100)).
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
   cards. The home page now shows an example alert, the newest tech jobs in India, how it works and what's under the
   hood. The site is dark only, and still uses no images, scripts or external fonts

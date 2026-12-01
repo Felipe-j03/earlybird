@@ -35,8 +35,21 @@ class CheckPlannerTest {
         }
     }
 
+    /** Fresher boards (issue #100); most are hot as well. */
+    private void addFresher(Source source, int count, boolean hot) {
+        for (int i = 0; i < count; i++) {
+            boards.add(new Heat(boards.size() + 1, source, source.checkIntervalSeconds(), hot, true));
+        }
+    }
+
+    private int intervalOfFresher(CheckPlanner.Plan plan, Source source) {
+        Heat board = boards.stream().filter(b -> b.source() == source && b.fresher()).findFirst().orElseThrow();
+        return plan.intervals().get(board.id());
+    }
+
     private int intervalOf(CheckPlanner.Plan plan, Source source, boolean hot) {
-        Heat board = boards.stream().filter(b -> b.source() == source && b.hot() == hot).findFirst().orElseThrow();
+        Heat board = boards.stream().filter(b -> b.source() == source && b.hot() == hot && !b.fresher()).findFirst()
+                .orElseThrow();
         return plan.intervals().get(board.id());
     }
 
@@ -106,6 +119,82 @@ class CheckPlannerTest {
         assertWholeTicks(plan);
     }
 
+    /**
+     * Issue #100, production's heat on 2026-12-01 under the new rules: 117 fresher boards (73 on Greenhouse, Ashby
+     * and Lever, 44 on Keka), 63 more hot for tech jobs (17 on Keka), and 443 quiet (153 on Keka). Before, 194
+     * boards were hot, half of them for non-tech jobs, and quiet boards waited 27 minutes.
+     */
+    @Test
+    void fresherBoardsComeFirstAndEverythingFitsTheBudget() {
+        addFresher(GREENHOUSE, 30, true);
+        addFresher(ASHBY, 14, false); // an open junior job seen at the first check, nothing new this week
+        addFresher(LEVER, 29, true);
+        addFresher(KEKA, 44, true);
+        add(GREENHOUSE, 23, true);
+        add(ASHBY, 15, true);
+        add(LEVER, 8, true);
+        add(KEKA, 17, true);
+        add(GREENHOUSE, 158, false);
+        add(ASHBY, 115, false);
+        add(LEVER, 17, false);
+        add(KEKA, 153, false);
+
+        CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
+
+        // Fresher boards want 1,680 checks an hour against a share of 900, so they slow to 6 minutes.
+        assertThat(intervalOfFresher(plan, GREENHOUSE)).isEqualTo(360);
+        assertThat(intervalOfFresher(plan, ASHBY)).isEqualTo(360);
+        assertThat(intervalOf(plan, GREENHOUSE, true)).isEqualTo(360);
+        assertThat(intervalOf(plan, GREENHOUSE, false)).isEqualTo(1260);
+        assertThat(plan.fresherBoards()).isEqualTo(117);
+        assertThat(plan.hotBoards()).isEqualTo(63);
+        assertThat(plan.quietBoards()).isEqualTo(443);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000).isGreaterThan(2400);
+        assertWholeTicks(plan);
+    }
+
+    /** Fewer fresher boards fit their share, and keep the fastest interval. */
+    @Test
+    void aFewFresherBoardsAreCheckedEveryThreeMinutes() {
+        addFresher(GREENHOUSE, 30, false);
+        add(GREENHOUSE, 60, true);
+        add(GREENHOUSE, 300, false);
+
+        CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
+
+        assertThat(intervalOfFresher(plan, GREENHOUSE)).isEqualTo(180);
+        assertThat(intervalOf(plan, GREENHOUSE, true)).isEqualTo(180);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000);
+    }
+
+    /** Issue #100: when hot boards are over their share, they slow down and fresher boards don't. */
+    @Test
+    void hotBoardsSlowDownBeforeFresherOnes() {
+        addFresher(LEVER, 30, true); // 600 checks an hour
+        add(LEVER, 120, true);       // 2,400 an hour; only 1,200 left of the hot share
+        add(LEVER, 100, false);
+
+        CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
+
+        assertThat(intervalOfFresher(plan, LEVER)).isEqualTo(180);
+        assertThat(intervalOf(plan, LEVER, true)).isEqualTo(360);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000);
+        assertWholeTicks(plan);
+    }
+
+    /** Issue #100: fresher boards have a share too, so a flood of them can't starve everything else. */
+    @Test
+    void fresherBoardsSlowDownPastTheirShare() {
+        addFresher(GREENHOUSE, 90, true); // 1,800 an hour, against a share of 900
+        add(GREENHOUSE, 300, false);
+
+        CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
+
+        assertThat(intervalOfFresher(plan, GREENHOUSE)).isEqualTo(360);
+        assertThat(intervalOf(plan, GREENHOUSE, false)).isEqualTo(540);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000);
+    }
+
     @Test
     void withAdaptiveSchedulingOffEveryBoardIsCheckedAtItsFastestInterval() {
         add(GREENHOUSE, 2, false);
@@ -124,7 +213,8 @@ class CheckPlannerTest {
     void rebalanceStoresOnlyTheIntervalsThatChanged() {
         Instant now = Instant.parse("2026-11-29T08:00:00Z");
         BoardRepository repository = mock(BoardRepository.class);
-        when(repository.heat(now.minus(CheckPlanner.HOT_WINDOW), CheckPlanner.HOT_LOCATION)).thenReturn(List.of(
+        when(repository.heat(now.minus(CheckPlanner.HOT_WINDOW), now.minus(CheckPlanner.FRESHER_WINDOW),
+                CheckPlanner.HOT_LOCATION)).thenReturn(List.of(
                 new Heat(1, GREENHOUSE, 180, true),   // hot, already at 3 minutes
                 new Heat(2, GREENHOUSE, 180, false),  // went quiet
                 new Heat(3, KEKA, 720, false),        // quiet, already at 12 minutes
@@ -141,7 +231,7 @@ class CheckPlannerTest {
     void rebalanceWritesNothingWhenNothingChanged() {
         Instant now = Instant.parse("2026-11-29T08:00:00Z");
         BoardRepository repository = mock(BoardRepository.class);
-        when(repository.heat(any(), any())).thenReturn(List.of(new Heat(1, GREENHOUSE, 180, false)));
+        when(repository.heat(any(), any(), any())).thenReturn(List.of(new Heat(1, GREENHOUSE, 180, false)));
 
         new CheckPlanner(repository, false, 3000, new SimpleMeterRegistry()).rebalance(now);
 
