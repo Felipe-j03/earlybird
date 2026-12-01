@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Job alerts on Telegram', false)}"></head>
 <body class="home">
-<header th:replace="~{fragments :: nav}"></header>
-<main>
+<header th:replace="~{fragments :: nav('/')}"></header>
+<main id="content" tabindex="-1">
   <section class="hero wrap">
     <div class="hero-copy">
       <p class="pill"><span class="live-dot" aria-hidden="true"></span>

@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Privacy', false)}"></head>
 <body>
-<header th:replace="~{fragments :: nav}"></header>
-<main class="page wrap">
+<header th:replace="~{fragments :: nav('/privacy')}"></header>
+<main id="content" tabindex="-1" class="page wrap">
   <div class="page-head">
     <p class="kicker">Privacy</p>
     <h1>What EarlyBird keeps, and for how long</h1>

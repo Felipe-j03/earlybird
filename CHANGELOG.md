@@ -15,12 +15,17 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 ## [Unreleased]
 
 ### Added
+- Links to the website show a preview card, with the page's title, a description and the welcome image, when
+  shared on WhatsApp, LinkedIn, X or Telegram ([#59](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/59)).
 - The home page, the footer and the README link to [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling),
   EarlyBird's sibling for practicing the interview ([#77](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/77)).
 - `/status` shows the running version and links the short commit hash to GitHub when build metadata is available
   ([#26](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/26)).
 - `robots.txt` asks crawlers to skip the API, monitoring and webhook routes
   ([#61](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/61)).
+- The website works better with a keyboard and a screen reader: a "Skip to content" link, a labelled menu that
+  marks the current page, a clearer focus outline, and the logo hidden from screen readers
+  ([#62](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/62)).
 
 ### Changed
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
@@ -28,6 +33,10 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   hood. The site is dark only, and still uses no images, scripts or external fonts
   ([#87](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/87),
   [#58](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/58)).
+
+### Fixed
+- The board validation CSV quotes company names and messages containing commas, quotes or line breaks
+  ([#70](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/70)).
 
 ## [1.3.0] - 2026-11-30
 

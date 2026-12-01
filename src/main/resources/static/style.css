@@ -29,6 +29,8 @@
   --line: var(--edge);
   --accent: var(--glow);
   --accent2: var(--glow-soft);
+  /* Keyboard focus (issue #62): soft alpenglow, 10.2:1 on navy. */
+  --focus-ring: var(--glow-soft);
   color-scheme: dark;
 }
 
@@ -79,6 +81,8 @@ main { flex: 1; width: 100%; overflow-x: clip; }
 
 a { color: var(--glow); text-underline-offset: .18em; }
 a:hover { color: var(--glow-soft); }
+a:focus-visible, .button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+main:focus { outline: none; }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 p { margin: 0 0 1rem; text-wrap: pretty; }
 code {
@@ -103,6 +107,21 @@ code {
   backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--edge);
 }
+/* Hidden until it has keyboard focus (issue #62); no inline styles, which the CSP forbids. */
+.skip-link {
+  position: absolute;
+  z-index: 30;
+  top: .75rem;
+  left: 1rem;
+  padding: .55rem .9rem;
+  border-radius: 999px;
+  color: var(--navy);
+  background: var(--glow-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:hover { color: var(--navy); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 .nav-inner {
   max-width: 1120px;
   margin: 0 auto;

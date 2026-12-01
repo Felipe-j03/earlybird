@@ -1,13 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:fragment="head(title, refresh)">
+<head th:fragment="head(title, refresh)"
+      th:with="pageTitle=${title} + ' · EarlyBird',
+               description='Telegram alerts within minutes of a matching job going live, for freshers in India.'">
   <meta charset="utf-8">
   <meta th:if="${refresh}" http-equiv="refresh" content="60">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10172E">
   <meta name="color-scheme" content="dark">
-  <title th:text="${title} + ' · EarlyBird'">EarlyBird</title>
-  <meta name="description" content="Telegram alerts within minutes of a matching job going live, for freshers in India.">
+  <title th:text="${pageTitle}">EarlyBird</title>
+  <meta name="description" th:content="${description}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EarlyBird">
+  <meta property="og:title" th:content="${pageTitle}">
+  <meta property="og:description" th:content="${description}">
+  <meta property="og:url" th:content="${pageUrl}">
+  <meta property="og:image" th:content="${previewImage}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="EarlyBird: tech jobs in India, the minute they open">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body>
@@ -16,7 +28,8 @@
   drawMountainDawn): the sun rising behind two snowy peaks, their sunward faces lit pink, and a bird crossing the sun.
   Coordinates are the card script's fractions of the logo's size, times 100.
 -->
-<header th:fragment="nav" class="nav">
+<header th:fragment="nav(current)" class="nav">
+  <a class="skip-link" href="#content">Skip to content</a>
   <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
     <defs>
       <clipPath id="eb-sun-clip"><rect x="-70" y="-60" width="140" height="86"/></clipPath>
@@ -48,12 +61,13 @@
     </defs>
   </svg>
   <div class="nav-inner">
-    <a class="brand" href="/"><svg th:replace="~{fragments :: mark}"></svg><span>EarlyBird</span></a>
-    <nav class="nav-links">
-      <a href="/live">Live</a>
-      <a href="/stats">Stats</a>
-      <a href="/status">Status</a>
-      <a href="/privacy">Privacy</a>
+    <a class="brand" href="/" th:attr="aria-current=${current == '/' ? 'page' : null}"><svg
+        th:replace="~{fragments :: mark}"></svg><span>EarlyBird</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/live" th:attr="aria-current=${current == '/live' ? 'page' : null}">Live</a>
+      <a href="/stats" th:attr="aria-current=${current == '/stats' ? 'page' : null}">Stats</a>
+      <a href="/status" th:attr="aria-current=${current == '/status' ? 'page' : null}">Status</a>
+      <a href="/privacy" th:attr="aria-current=${current == '/privacy' ? 'page' : null}">Privacy</a>
     </nav>
     <a class="button primary small nav-cta" th:href="${telegramUrl}">Open in Telegram</a>
   </div>
