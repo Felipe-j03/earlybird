@@ -15,8 +15,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 ## [Unreleased]
 
 ### Added
-- Shared page links include a title, description and welcome card preview
-  ([#59](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/59)).
+- Links to the website show a preview card, with the page's title, a description and the welcome image, when
+  shared on WhatsApp, LinkedIn, X or Telegram ([#59](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/59)).
 - The home page, the footer and the README link to [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling),
   EarlyBird's sibling for practicing the interview ([#77](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/77)).
 - `/status` shows the running version and links the short commit hash to GitHub when build metadata is available
