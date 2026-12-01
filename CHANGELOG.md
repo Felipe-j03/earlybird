@@ -40,6 +40,10 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 - Every alert has a **Mock interview ↗** button that opens Fledgling, EarlyBird's sibling, to practice an interview
   for that role. The bot mentions Fledgling once when alerts go on and at the end of /help
   ([#96](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/96)).
+- Every job on the home page and the live feed has a **Practice** link: a free Fledgling mock interview for that
+  exact job, with its title, company and skills filled in. The live feed also filters by seniority (junior,
+  mid-level, senior, staff and above), and the home page has shortcuts into it, such as fresher jobs in India,
+  internships, AI & ML and senior roles ([#98](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/98)).
 
 ### Changed
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
@@ -49,10 +53,17 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   [#58](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/58)).
 - The home page lists the newest tech jobs from everywhere, and its copy no longer says India only, because the feed
   covers India, remote and abroad ([#93](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/93)).
+- A calmer, classier home page, in the spirit of Fledgling's: a floating menu with plain links (no Open in Telegram
+  button), a centred headline, the example alert in a product window with Stripe's real logo card and why it
+  matched, a strip of company logos, a feature grid and a closing call to action. The "watching N job boards" pill
+  is gone ([#98](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/98)).
 
 ### Fixed
 - The board validation CSV quotes company names and messages containing commas, quotes or line breaks
   ([#70](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/70)).
+- On phones, the right half of the home page's **Browse live jobs** button couldn't be tapped: the picture's glow
+  lay over it. Decorative layers no longer take taps
+  ([#98](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/98)).
 
 ## [1.3.0] - 2026-11-30
 
