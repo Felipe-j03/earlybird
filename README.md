@@ -16,7 +16,7 @@ EarlyBird sends you a Telegram alert within minutes of a matching job going live
 1. **Poll:** EarlyBird checks 342 companies' Greenhouse, Lever, Ashby and Keka job boards for new postings. Boards that recently posted an India or remote job are checked every 3 minutes, and the rest every 9 to 30 minutes, within an hourly budget that keeps the app inside Render's free bandwidth (see [Scheduling](#scheduling-and-maintenance)).
 2. **Tag:** Gemini reads each new posting and extracts role, seniority, years of experience, location, work mode and skills.
 3. **Match:** each posting is scored against every user's roles, locations, experience and skills.
-4. **Alert:** good matches go out on Telegram at once, with **Apply** and feedback buttons; the rest arrive in a daily digest at 20:00 IST.
+4. **Alert:** good matches go out on Telegram at once, with **Apply** and feedback buttons; the rest arrive in a daily digest at 20:00 IST. On a day with nothing for the digest, a short note says how many new postings were checked, so a quiet day doesn't look like a stopped bot.
 
 ## Architecture
 

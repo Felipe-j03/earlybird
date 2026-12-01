@@ -67,11 +67,15 @@ class PipelineIT extends PipelineFixtures {
         assertThat(jdbc.sql("select count(*) from alerts where posting_id = :p and user_id = :u")
                 .param("p", postingId).param("u", keen.id()).query(Integer.class).single()).isEqualTo(1);
 
-        // 20:00: the picky user gets one digest message.
+        // 20:00: the picky user gets one digest message, and the keen one, with nothing in the digest, gets the
+        // quiet-day note instead (issue #89), never both.
         digest.sendAll();
         assertThat(alert(picky, postingId).status()).isEqualTo(Alert.Status.SENT);
         assertThat(messagesTo(picky)).singleElement().satisfies(m -> assertThat(m)
                 .contains("Your evening digest", "Backend Engineer (Java)"));
+        assertThat(messagesTo(keen)).hasSize(2).last().satisfies(m -> assertThat(m)
+                .contains("Your evening digest", "Nothing more today: 1 job reached you as an alert")
+                .doesNotContain("Backend Engineer (Java)"));
     }
 
     @Test

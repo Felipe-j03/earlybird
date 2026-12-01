@@ -180,6 +180,31 @@ public class AlertRepository {
                 .list();
     }
 
+    /** A user at the 20:00 run: instant alerts sent to them, and new postings found, since the window began. */
+    public record EveningRecipient(long userId, long chatId, int alertsToday, int newPostings) {}
+
+    /**
+     * Everyone active and set up (with a profile), for the 20:00 run (issue #89). The digest goes to those with
+     * digest items; the rest get the quiet-day note, so they can tell a quiet day from a bot that stopped.
+     */
+    public List<EveningRecipient> eveningRecipients(Instant since) {
+        return jdbc.sql("""
+                        select u.id, u.chat_id,
+                               (select count(*) from alerts a where a.user_id = u.id and a.mode = 'instant'
+                                  and a.status = 'sent' and a.sent_at >= :since) as alerts_today,
+                               (select count(*) from postings p where not p.baseline and p.first_seen_at >= :since)
+                                  as new_postings
+                        from users u
+                        join profiles pr on pr.user_id = u.id
+                        where u.status = 'active'
+                        order by u.id
+                        """)
+                .param("since", Sql.ts(since))
+                .query((rs, row) -> new EveningRecipient(rs.getLong("id"), rs.getLong("chat_id"),
+                        rs.getInt("alerts_today"), rs.getInt("new_postings")))
+                .list();
+    }
+
     public void markSentMany(Collection<UUID> ids, Instant at) {
         if (!ids.isEmpty()) {
             jdbc.sql("update alerts set status = 'sent', sent_at = :at where id = any(cast(:ids as uuid[]))")
