@@ -9,7 +9,7 @@ EarlyBird sends you a Telegram alert within minutes of a matching job going live
 
 **Sibling project:** [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling) helps with the next step: free AI mock interviews tailored to the role and your resume, with scored feedback on every answer. EarlyBird finds the job, and Fledgling gets you ready for its interview.
 
-> **Status:** live. Try the bot [@EarlyBirdJobsBot](https://t.me/EarlyBirdJobsBot) and the website <https://earlybird-22ht.onrender.com>, which run on Render's free tier and watch 342 companies that hire in India. What changed in each version is in [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/yuvrajtiwary-bitmesraece/earlybird/releases). The full design is in [docs/earlybird-spec.md](docs/earlybird-spec.md); design decisions and trade-offs are in [docs/interview-notes.md](docs/interview-notes.md).
+> **Status:** live. Try the bot [@EarlyBirdJobsBot](https://t.me/EarlyBirdJobsBot) and the website <https://earlybirdjobs.netlify.app>, which run on Render's free tier (Netlify proxies that address to the app on Render; see [`deploy/netlify/`](deploy/netlify/README.md)) and watch 342 companies that hire in India. What changed in each version is in [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/yuvrajtiwary-bitmesraece/earlybird/releases). The full design is in [docs/earlybird-spec.md](docs/earlybird-spec.md); design decisions and trade-offs are in [docs/interview-notes.md](docs/interview-notes.md).
 
 ## How it works
 
@@ -259,6 +259,7 @@ src/test/resources/fixtures/       real API responses used by the parser tests
 scripts/KafkaPemsToEnv.java        Aiven's certificate files → .env
 scripts/logos/, scripts/cards/     render the alert logo cards and the bot's header cards
 docs/brand/                        the bot's profile photo and empty-chat picture
+deploy/netlify/                    the earlybirdjobs.netlify.app proxy to the app on Render
 .github/                           CI, deploy and release workflows, issue and PR templates, Dependabot
 ```
 
