@@ -330,7 +330,7 @@ Rules:
   - On startup, call `setWebhook` (allowed updates: `message`, `callback_query`) and `setMyCommands`.
 - **Local (polling):** `TELEGRAM_MODE=polling` with a separate dev bot, because one bot can't use a webhook and polling at the same time.
 - Private chats only; ignore groups. Limit each user to 30 commands per minute.
-- **Commands:** `/start`, `/jobs`, `/upload`, `/prefs`, `/skills`, `/pause`, `/unpause`, `/stats`, `/delete`, `/help`, `/cancel`. `/jobs` (added in issue #14) lists the user's top 5 open matches from the last 30 days, best first, with direct links. It is a view only and creates no alerts.
+- **Commands:** `/start`, `/jobs`, `/upload`, `/prefs`, `/skills`, `/pause`, `/unpause`, `/stats`, `/delete`, `/help`, `/cancel`. `/jobs` (added in issue #14) lists the user's top 5 open matches from the last 30 days, best first, with direct links. It is a view only and creates no alerts. *Changed on 2026-12-01 (issue #102): each match's score line ends with a Mock interview ↗ link, from the same `PREP_LINK_TEMPLATE` as the alert button (shared `PrepLink`), with the job's title and company; a blank template leaves it out.*
 - **Onboarding** is a state machine stored in `bot_sessions` (state plus JSON data). Inline keyboards use ✓ toggles for multi-select and a **Done** button to continue.
 - **Choices:**
   - Roles: Backend, Frontend, Full-stack, Mobile, Data engineering, Data science/ML, DevOps/SRE/Cloud, QA/Test, Security, Embedded.
