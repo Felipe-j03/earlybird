@@ -22,6 +22,13 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 - `robots.txt` asks crawlers to skip the API, monitoring and webhook routes
   ([#61](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/61)).
 
+### Changed
+- The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
+  cards. The home page now shows an example alert, the newest tech jobs in India, how it works and what's under the
+  hood. The site is dark only, and still uses no images, scripts or external fonts
+  ([#87](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/87),
+  [#58](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/58)).
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

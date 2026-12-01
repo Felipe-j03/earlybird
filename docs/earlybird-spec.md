@@ -353,7 +353,11 @@ Rules:
 | `/api/public/stats`, `/api/public/postings` | The same data as JSON, read-only, CORS open |
 
 - Cache page data for 60 seconds (Caffeine) and enable gzip.
-- Keep pages under 100 KB, with no external fonts or trackers (bandwidth cap).
+- Keep pages under 100 KB, with no external fonts or trackers (bandwidth cap). *Added on 2026-12-01 (issue #87): the site
+  takes the bot's look from the Telegram cards: navy, cloud grey and alpenglow, dark only, with the logo and ridges as
+  inline SVG, so pages still load no images, scripts or fonts. `/` also shows an example alert, the five newest postings
+  in India that the tagger placed in a tech role (from `/live`'s cached list, so no extra query), how it works and an
+  "under the hood" section. The stylesheet is linked as `/style.css?v=N`, since browsers keep it for a day.*
 - Security headers: CSP `default-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'`.
 - Store UTC; show times in IST.
 
