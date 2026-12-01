@@ -2,6 +2,7 @@ package io.github.yuvrajtiwary.earlybird.persistence;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -147,6 +148,30 @@ public class PublicStatsRepository {
                         limit :limit
                         """)
                 .param("role", role).param("limit", limit)
+                .query((rs, row) -> new LivePosting(rs.getObject("id", UUID.class), rs.getString("company"),
+                        rs.getString("title"), rs.getString("location_raw"), rs.getString("url"),
+                        Sql.instant(rs, "first_seen_at"), rs.getString("role_category"), rs.getString("seniority"),
+                        rs.getString("work_mode"), Sql.dbl(rs, "min_years"), Sql.dbl(rs, "max_years")))
+                .list();
+    }
+
+    /**
+     * The newest open postings tagged with one of {@code roles} whose location matches {@code locationPattern} (a
+     * Postgres {@code ~*} regex, such as {@code CatchUp.INDIA_LOCATION}). Walks the newest postings first and stops at
+     * {@code limit}, so it reads a few hundred rows at most.
+     */
+    public List<LivePosting> latestIn(Collection<String> roles, String locationPattern, int limit) {
+        return jdbc.sql("""
+                        select p.id, p.company, p.title, p.location_raw, p.url, p.first_seen_at,
+                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years
+                        from postings p join posting_tags t on t.posting_id = p.id
+                        where not p.baseline and not p.is_repost and p.closed_at is null
+                          and t.role_category = any(cast(:roles as text[]))
+                          and p.location_raw ~* :location
+                        order by p.first_seen_at desc
+                        limit :limit
+                        """)
+                .param("roles", roles.toArray(String[]::new)).param("location", locationPattern).param("limit", limit)
                 .query((rs, row) -> new LivePosting(rs.getObject("id", UUID.class), rs.getString("company"),
                         rs.getString("title"), rs.getString("location_raw"), rs.getString("url"),
                         Sql.instant(rs, "first_seen_at"), rs.getString("role_category"), rs.getString("seniority"),

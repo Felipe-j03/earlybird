@@ -6,6 +6,7 @@ import io.github.yuvrajtiwary.earlybird.common.redis.RedisGuard;
 import io.github.yuvrajtiwary.earlybird.enrich.GeminiBudget;
 import io.github.yuvrajtiwary.earlybird.events.KafkaMonitor;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository;
+import io.github.yuvrajtiwary.earlybird.poller.CatchUp;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Count;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Percentiles;
 import java.time.Clock;
@@ -28,6 +29,7 @@ public class PublicData {
 
     static final Duration CACHE = Duration.ofSeconds(60);
     static final int LIVE_LIMIT = 50;
+    static final int HOME_LATEST = 5;
     static final int DAYS = 14;
 
     public record Home(int boards, int postings24h, int alerts7d, String p95Delivery) {}
@@ -81,12 +83,27 @@ public class PublicData {
     public List<LiveRow> live(String role) {
         return cached("live:" + role, () -> {
             Instant now = clock.instant();
-            return stats.latest(role, LIVE_LIMIT).stream()
-                    .map(p -> new LiveRow(p.company(), p.title(), p.location() == null ? "" : p.location(),
-                            p.role() == null ? "tagging…" : Format.tags(p.seniority(), p.workMode(), p.minYears(), p.maxYears()),
-                            p.role(), Format.ago(p.firstSeenAt(), now), p.url(), p.firstSeenAt()))
-                    .toList();
+            return stats.latest(role, LIVE_LIMIT).stream().map(p -> row(p, now)).toList();
         });
+    }
+
+    /**
+     * The home page's list: the newest open postings in India that the tagger placed in a tech role. /live shows
+     * every posting, but most of the newest are sales or other roles, or abroad, which would misrepresent a product
+     * for tech jobs in India. Location uses catch-up's rule ({@link CatchUp#INDIA_LOCATION}).
+     */
+    public List<LiveRow> newestTechJobsInIndia() {
+        return cached("home:latest", () -> {
+            Instant now = clock.instant();
+            return stats.latestIn(Format.ROLES.keySet(), CatchUp.INDIA_LOCATION, HOME_LATEST).stream()
+                    .map(p -> row(p, now)).toList();
+        });
+    }
+
+    private static LiveRow row(PublicStatsRepository.LivePosting p, Instant now) {
+        return new LiveRow(p.company(), p.title(), p.location() == null ? "" : p.location(),
+                p.role() == null ? "tagging…" : Format.tags(p.seniority(), p.workMode(), p.minYears(), p.maxYears()),
+                p.role(), Format.ago(p.firstSeenAt(), now), p.url(), p.firstSeenAt());
     }
 
     public Stats stats() {

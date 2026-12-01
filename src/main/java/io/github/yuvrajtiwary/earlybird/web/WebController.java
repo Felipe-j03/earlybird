@@ -3,8 +3,6 @@ package io.github.yuvrajtiwary.earlybird.web;
 import io.github.yuvrajtiwary.earlybird.config.ConditionalOnRole;
 import io.github.yuvrajtiwary.earlybird.config.EarlyBirdProperties;
 import io.github.yuvrajtiwary.earlybird.config.Role;
-import io.github.yuvrajtiwary.earlybird.poller.CatchUp;
-import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.core.env.Environment;
@@ -40,27 +38,11 @@ class WebController {
         model.addAttribute("githubUrl", GITHUB);
     }
 
-    /** How many of the newest postings the home page shows, from /live's cached list (no extra query). */
-    static final int HOME_LATEST = 5;
-
     @GetMapping("/")
     String home(Model model) {
         model.addAttribute("home", data.home());
-        model.addAttribute("latest", newestTechJobsInIndia(data.live(null)));
+        model.addAttribute("latest", data.newestTechJobsInIndia());
         return "index";
-    }
-
-    /**
-     * The newest postings in India that the tagger has placed in a tech role. /live shows every posting, but the
-     * home page's list stands for what EarlyBird is for: a sales role, one still being tagged or a job in London
-     * would mislead.
-     */
-    static List<PublicData.LiveRow> newestTechJobsInIndia(List<PublicData.LiveRow> newestFirst) {
-        return newestFirst.stream()
-                .filter(p -> p.role() != null && Format.ROLES.containsKey(p.role()))
-                .filter(p -> CatchUp.isIndian(p.location()))
-                .limit(HOME_LATEST)
-                .toList();
     }
 
     @GetMapping("/live")

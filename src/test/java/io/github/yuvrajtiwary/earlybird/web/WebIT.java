@@ -13,6 +13,7 @@ import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Count;
 import io.github.yuvrajtiwary.earlybird.persistence.Source;
 import io.github.yuvrajtiwary.earlybird.persistence.User;
 import io.github.yuvrajtiwary.earlybird.persistence.UserRepository;
+import io.github.yuvrajtiwary.earlybird.poller.CatchUp;
 import io.github.yuvrajtiwary.earlybird.support.IntegrationTest;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -51,8 +52,13 @@ class WebIT {
 
     /** A posting first seen at {@code seen}; {@code published} may be null (as on Lever). */
     private UUID posting(Board board, String company, String title, Instant seen, Instant published) {
+        return posting(board, company, title, "Bengaluru", seen, published);
+    }
+
+    private UUID posting(Board board, String company, String title, String location, Instant seen,
+            Instant published) {
         Posting p = new Posting(Ids.newId(), board.id(), Source.GREENHOUSE, UUID.randomUUID().toString(),
-                "https://jobs.example.com/" + UUID.randomUUID(), title, company, "Bengaluru", List.of(), published,
+                "https://jobs.example.com/" + UUID.randomUUID(), title, company, location, List.of(), published,
                 seen, seen, 0, null, UUID.randomUUID().toString(), null, false, seen, false);
         assertThat(postings.insertIfAbsent(p)).isTrue();
         return p.id();
@@ -176,6 +182,36 @@ class WebIT {
         if (build != null) {
             assertThat(status.body()).contains("Version", build.getVersion());
         }
+    }
+
+    /** Issue #87: the home page lists the newest tech jobs in India, not every new posting. */
+    @Test
+    void theHomePageListsTheNewestTechJobsInIndia() throws Exception {
+        Board board = newBoard();
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        Instant now = Instant.now();
+        UUID india = posting(board, "Home " + tag, "Platform Engineer " + tag, "Pune, Maharashtra, IN", now, null);
+        UUID london = posting(board, "Home " + tag, "London Engineer " + tag, "London, GB", now, null);
+        UUID sales = posting(board, "Home " + tag, "Account Executive " + tag, "Mumbai, IN", now, null);
+        tag(india, "backend");
+        tag(london, "backend");
+        tag(sales, "other");
+
+        var newest = stats.latestIn(Format.ROLES.keySet(), CatchUp.INDIA_LOCATION, 50);
+        assertThat(newest).extracting(PublicStatsRepository.LivePosting::id).contains(india)
+                .doesNotContain(london, sales);
+        data.clear();
+        assertThat(get("/").body()).contains("Platform Engineer " + tag)
+                .doesNotContain("London Engineer " + tag, "Account Executive " + tag);
+    }
+
+    private void tag(UUID posting, String role) {
+        jdbc.sql("""
+                        insert into posting_tags (posting_id, role_category, seniority, fresher_friendly,
+                            employment_type, work_mode, remote_scope, cities, countries, skills, tagger, enriched_at)
+                        values (:p, :role, 'junior', true, 'full_time', 'hybrid', 'unknown', '{}', '{IN}', '{Java}',
+                            'fallback', now())
+                        """).param("p", posting).param("role", role).update();
     }
 
     @Test
