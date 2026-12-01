@@ -317,7 +317,7 @@ Rules:
 - **Buttons:** one row with **Apply ↗** (the posting URL), **👍** and **👎**. If `PREP_LINK_TEMPLATE` is set, **Apply ↗** and **Prep ↗** (the template filled in, URL-encoded) take the first row, and 👍 / 👎 the second.
   - Callback data must fit in 64 bytes, for example `fb:r:{alertId in base62}`.
 - **Feedback:** stored on the alert and shown on `/stats` as "alert relevance."
-- **Digest:** at 20:00 IST, one message per user with up to 10 digest alerts from the last 24 hours (title, company, score, link), then mark them sent.
+- **Digest:** at 20:00 IST, one message per user with up to 10 digest alerts from the last 24 hours (title, company, score, link), then mark them sent. *Added on 2026-12-01 (issue #89): everyone active and set up who has no digest alerts gets a short note instead: how many new postings were checked in those 24 hours, and how many instant alerts reached them. The recipients are worked out before any digest goes out, so nobody gets both. On 2026-11-30 the only user had nothing in the digest band, so the 20:00 run sent nothing, which looked like a fault.*
 - **Closed postings:** an `eb.jobs.closed.v1` event cancels any `queued` alerts for that posting.
 
 ### 3.11 Telegram bot
