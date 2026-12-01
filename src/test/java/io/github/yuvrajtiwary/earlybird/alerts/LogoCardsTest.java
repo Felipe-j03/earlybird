@@ -40,6 +40,14 @@ class LogoCardsTest {
                 assertThat(image.getWidth()).isEqualTo(1200);
                 assertThat(image.getHeight()).isEqualTo(600);
             }
+            // Issue #94: the website's job lists show a small tile cut from the card.
+            try (InputStream tile = LogoCardsTest.class.getResourceAsStream("/static/logos/mini/" + board.domain()
+                    + ".png")) {
+                assertThat(tile).as("list tile for %s (run scripts/logos/LogoThumbs.java)", board.domain()).isNotNull();
+                BufferedImage image = ImageIO.read(tile);
+                assertThat(image.getWidth()).isEqualTo(128);
+                assertThat(image.getHeight()).isEqualTo(80);
+            }
         });
     }
 }
