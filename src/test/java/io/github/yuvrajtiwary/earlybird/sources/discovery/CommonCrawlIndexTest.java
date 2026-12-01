@@ -68,6 +68,25 @@ class CommonCrawlIndexTest {
                 .withQueryParam("url", equalTo("jobs.ashbyhq.com/*")).withQueryParam("fl", equalTo("url")));
     }
 
+    @Test
+    void retries429WhenReadingAPage() {
+        wm.stubFor(get(urlPathEqualTo("/CC-MAIN-2026-47-index")).withQueryParam("showNumPages", equalTo("true"))
+                .willReturn(okJson("{\"pages\": 1}")));
+        wm.stubFor(get(urlPathEqualTo("/CC-MAIN-2026-47-index")).withQueryParam("page", equalTo("0"))
+                .inScenario("rate limit").whenScenarioStateIs(Scenario.STARTED).willSetStateTo("ok")
+                .willReturn(aResponse().withStatus(429)));
+        wm.stubFor(get(urlPathEqualTo("/CC-MAIN-2026-47-index")).withQueryParam("page", equalTo("0"))
+                .inScenario("rate limit").whenScenarioStateIs("ok")
+                .willReturn(aResponse().withBody("{\"url\": \"https://jobs.ashbyhq.com/1password\"}\n")));
+        List<String> urls = new ArrayList<>();
+
+        index(1).forEachUrl("CC-MAIN-2026-47", "jobs.ashbyhq.com/*", false, urls::add);
+
+        assertThat(urls).containsExactly("https://jobs.ashbyhq.com/1password");
+        wm.verify(2, getRequestedFor(urlPathEqualTo("/CC-MAIN-2026-47-index"))
+                .withQueryParam("page", equalTo("0")));
+    }
+
     /** Measured on 2026-11-29: a 400 with "Connection aborted" is the server's storage failing; it passes. */
     @Test
     void aFailing400IsRetriedAndAnInvalidPageIsTheEnd() {
