@@ -49,6 +49,7 @@ class WebController {
     @GetMapping("/")
     String home(Model model) {
         model.addAttribute("home", data.home());
+        model.addAttribute("latest", data.newestTechJobsInIndia());
         return "index";
     }
 
