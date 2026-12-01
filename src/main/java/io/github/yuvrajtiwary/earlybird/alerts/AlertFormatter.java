@@ -3,12 +3,11 @@ package io.github.yuvrajtiwary.earlybird.alerts;
 import static io.github.yuvrajtiwary.earlybird.common.Html.escape;
 
 import io.github.yuvrajtiwary.earlybird.common.Base62;
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository.Delivery;
 import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository.DigestItem;
 import io.github.yuvrajtiwary.earlybird.telegram.api.InlineKeyboardButton;
 import io.github.yuvrajtiwary.earlybird.telegram.api.InlineKeyboardMarkup;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -31,7 +30,7 @@ public class AlertFormatter {
      */
     static final String LOGO_VERSION = "1";
 
-    private final String prepLinkTemplate;
+    private final PrepLink prepLink;
     private final String logoBaseUrl;
     private final Set<String> logoDomains;
 
@@ -40,7 +39,7 @@ public class AlertFormatter {
      * @param logoDomains the domains that have a card; any other company's alert is sent without a picture
      */
     public AlertFormatter(String prepLinkTemplate, String logoBaseUrl, Set<String> logoDomains) {
-        this.prepLinkTemplate = prepLinkTemplate == null ? "" : prepLinkTemplate.strip();
+        this.prepLink = new PrepLink(prepLinkTemplate);
         this.logoBaseUrl = logoBaseUrl;
         this.logoDomains = Set.copyOf(logoDomains);
     }
@@ -109,14 +108,11 @@ public class AlertFormatter {
         InlineKeyboardButton apply = InlineKeyboardButton.link("Apply ↗", d.url());
         InlineKeyboardButton relevant = InlineKeyboardButton.callback("👍", "fb:r:" + id);
         InlineKeyboardButton notRelevant = InlineKeyboardButton.callback("👎", "fb:n:" + id);
-        if (prepLinkTemplate.isEmpty()) {
+        if (!prepLink.enabled()) {
             return new InlineKeyboardMarkup(List.of(List.of(apply, relevant, notRelevant)));
         }
-        List<String> skills = d.jobSkills().size() > 6 ? d.jobSkills().subList(0, 6) : d.jobSkills();
-        InlineKeyboardButton prep = InlineKeyboardButton.link("Mock interview ↗", prepLinkTemplate
-                .replace("{title}", encode(d.title()))
-                .replace("{company}", encode(d.company()))
-                .replace("{skills}", encode(String.join(",", skills))));
+        InlineKeyboardButton prep = InlineKeyboardButton.link("Mock interview ↗",
+                prepLink.forJob(d.title(), d.company(), d.jobSkills()));
         return new InlineKeyboardMarkup(List.of(List.of(apply, prep), List.of(relevant, notRelevant)));
     }
 
@@ -204,9 +200,5 @@ public class AlertFormatter {
 
     private static String fmt(double years) {
         return years == Math.floor(years) ? String.valueOf((long) years) : String.valueOf(years);
-    }
-
-    private static String encode(String s) {
-        return URLEncoder.encode(s == null ? "" : s, StandardCharsets.UTF_8);
     }
 }
