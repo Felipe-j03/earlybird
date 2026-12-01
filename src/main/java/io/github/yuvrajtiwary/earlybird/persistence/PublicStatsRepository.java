@@ -44,6 +44,19 @@ public class PublicStatsRepository {
                 .param("since", Sql.ts(since)).query(Integer.class).single();
     }
 
+    /**
+     * Open postings that the tagger placed in one of {@code roles}, the tech ones (issue #98). Baseline postings
+     * and reposts aren't counted, as everywhere on the site.
+     */
+    public int openPostingsIn(Collection<String> roles) {
+        return jdbc.sql("""
+                        select count(*) from postings p join posting_tags t on t.posting_id = p.id
+                        where not p.baseline and not p.is_repost and p.closed_at is null
+                          and t.role_category = any(cast(:roles as text[]))
+                        """)
+                .param("roles", Sql.textArray(roles)).query(Integer.class).single();
+    }
+
     public int alertsSentSince(Instant since) {
         return jdbc.sql("select count(*) from alerts where sent_at >= :since")
                 .param("since", Sql.ts(since)).query(Integer.class).single();
@@ -133,22 +146,24 @@ public class PublicStatsRepository {
     }
 
     /** A row of /live: the posting, its tags once tagged, and its board's company domain (for the logo). */
+    /** @param skills the skills the tagger found in the posting, empty when untagged */
     public record LivePosting(UUID id, String company, String title, String location, String url,
             Instant firstSeenAt, String role, String seniority, String workMode, Double minYears, Double maxYears,
-            String domain) {}
+            String domain, List<String> skills) {}
 
     /**
      * What /live and the home page filter on (issue #94); null or false means any.
      *
      * @param roles           role categories (database values), or null for every posting, tagged or not
      * @param locationPattern a Postgres {@code ~*} regex the location must match, such as catch-up's India rule
+     * @param seniorities     tagged seniority levels (database values, e.g. {@code senior}), or null for any
      * @param text            words the title or the company must contain, case-insensitively
      */
     public record LiveQuery(Collection<String> roles, String locationPattern, boolean remote, boolean fresherFriendly,
-            boolean internship, String text) {
+            boolean internship, Collection<String> seniorities, String text) {
 
         public static LiveQuery role(String role) {
-            return new LiveQuery(role == null ? null : List.of(role), null, false, false, false, null);
+            return new LiveQuery(role == null ? null : List.of(role), null, false, false, false, null, null);
         }
     }
 
@@ -166,7 +181,8 @@ public class PublicStatsRepository {
                 : "%" + query.text().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return jdbc.sql("""
                         select p.id, p.company, p.title, p.location_raw, p.url, p.first_seen_at,
-                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years, b.domain
+                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years, t.skills,
+                               b.domain
                         from postings p
                         left join posting_tags t on t.posting_id = p.id
                         left join boards b on b.id = p.board_id
@@ -176,6 +192,7 @@ public class PublicStatsRepository {
                           and (not :remote or t.work_mode = 'remote')
                           and (not :fresher or t.fresher_friendly)
                           and (not :internship or t.employment_type = 'internship')
+                          and (cast(:seniorities as text[]) is null or t.seniority = any(cast(:seniorities as text[])))
                           and (cast(:like as text) is null
                                or p.title ilike cast(:like as text) or p.company ilike cast(:like as text))
                         order by p.first_seen_at desc
@@ -186,13 +203,14 @@ public class PublicStatsRepository {
                 .param("remote", query.remote())
                 .param("fresher", query.fresherFriendly())
                 .param("internship", query.internship())
+                .param("seniorities", query.seniorities() == null ? null : query.seniorities().toArray(String[]::new))
                 .param("like", like)
                 .param("limit", limit)
                 .query((rs, row) -> new LivePosting(rs.getObject("id", UUID.class), rs.getString("company"),
                         rs.getString("title"), rs.getString("location_raw"), rs.getString("url"),
                         Sql.instant(rs, "first_seen_at"), rs.getString("role_category"), rs.getString("seniority"),
                         rs.getString("work_mode"), Sql.dbl(rs, "min_years"), Sql.dbl(rs, "max_years"),
-                        rs.getString("domain")))
+                        rs.getString("domain"), Sql.list(rs, "skills")))
                 .list();
     }
 

@@ -4,71 +4,133 @@
 <body class="home">
 <header th:replace="~{fragments :: nav('/')}"></header>
 <main id="content" tabindex="-1">
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="pill"><span class="live-dot" aria-hidden="true"></span>
-        Live · watching <strong th:text="${home.boards()}">342</strong> job boards</p>
-      <h1>Hear about new jobs <span class="glow-text">before everyone else.</span></h1>
-      <p class="lead">EarlyBird watches the careers pages of hundreds of tech companies around the clock, from
-        Indian startups to global names. Minutes after a job that fits you goes live, it sends you a Telegram alert
-        with your match score and the skills you're missing.</p>
-      <div class="actions hero-actions">
-        <a class="button primary" th:href="${telegramUrl}">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
-          Open in Telegram</a>
-        <a class="button ghost" th:href="${githubUrl}">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
-          View the source</a>
-        <a class="button live" href="/live"><span class="live-dot" aria-hidden="true"></span>Browse live jobs
-          <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="chips">
-        <li>Matched to you</li>
-        <li>Within minutes</li>
-        <li>Free</li>
-      </ul>
-    </div>
 
-    <figure class="hero-art">
-      <div class="phone" aria-hidden="true">
-        <div class="phone-bar">
-          <span class="avatar"><svg th:replace="~{fragments :: mark}"></svg></span>
-          <span class="who"><strong>EarlyBird</strong><small>bot</small></span>
-        </div>
-        <div class="chat">
+  <!-- The hero (issue #98): one promise, two ways in, and shortcuts into the live feed. -->
+  <section class="hero wrap">
+    <a class="announce" th:href="${fledglingUrl}"><span class="badge">New</span>
+      Every alert now comes with a mock interview, on Fledgling<svg class="icon" aria-hidden="true"
+          focusable="false"><use href="#i-arrow"/></svg></a>
+    <h1>Hear about new jobs<br class="wide-only"> <em class="accent">before</em> everyone else.</h1>
+    <p class="lead">EarlyBird watches the careers pages of tech companies around the clock. Minutes after a job that
+      fits you goes live, it sends you a Telegram alert with your match score, the skills you're missing, and a mock
+      interview for that exact role.</p>
+    <div class="cta-row">
+      <a class="button primary" th:href="${telegramUrl}"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#i-send"/></svg>Get alerts on Telegram</a>
+      <a class="button ghost" href="/live"><span class="live-dot" aria-hidden="true"></span>Browse live jobs<svg
+          class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+    </div>
+    <ul class="assurances">
+      <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Free, no sign-up form</li>
+      <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Your resume is never
+        stored</li>
+      <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Open source, MIT</li>
+    </ul>
+    <nav class="quick" aria-label="Popular searches">
+      <span class="quick-label">Jump into the live feed</span>
+      <a href="/live?where=india&amp;level=fresher"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#i-sprout"/></svg>Fresher jobs in India</a>
+      <a href="/live?level=internship"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#i-cap"/></svg>Internships</a>
+      <a href="/live?role=data_science_ml"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#role-data_science_ml"/></svg>AI &amp; ML</a>
+      <a href="/live?role=backend"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#role-backend"/></svg>Backend</a>
+      <a href="/live?where=remote"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#i-globe"/></svg>Remote</a>
+      <a href="/live?level=senior"><svg class="icon" aria-hidden="true" focusable="false"><use
+          href="#i-rise"/></svg>Senior roles</a>
+    </nav>
+  </section>
+
+  <!-- The product, as it arrives: the alert on the left, why it matched and what to do next on the right. -->
+  <section class="showcase wrap" aria-label="An example alert">
+    <div class="window">
+      <div class="window-bar" aria-hidden="true">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="address"><svg class="icon" focusable="false"><use href="#i-lock"/></svg>t.me/EarlyBirdJobsBot</span>
+      </div>
+      <div class="window-body">
+        <div class="chat-pane">
+          <div class="chat-head" aria-hidden="true">
+            <span class="avatar"><svg th:replace="~{fragments :: mark}"></svg></span>
+            <span class="who"><strong>EarlyBird</strong><small>bot</small></span>
+          </div>
           <div class="bubble">
-            <div class="preview"><span>Stripe</span></div>
+            <img class="card" src="/img/stripe-card.png?v=1" width="640" height="320"
+                 alt="Stripe's logo card, as the bot shows it above the alert">
             <p><b>Backend Engineer I</b><br>Stripe · Bengaluru · Hybrid</p>
             <p>78% match · 0–2 yrs · 2 min ago<br>You have: Java, Spring Boot, PostgreSQL<br>To learn: Kafka,
               Docker</p>
-            <span class="time">09:41</span>
+            <span class="time" aria-hidden="true">09:41</span>
           </div>
-          <div class="keyboard">
+          <div class="keyboard" aria-hidden="true">
             <span>Apply ↗</span><span>Mock interview ↗</span><span>👍</span><span>👎</span>
           </div>
         </div>
+        <div class="match-pane">
+          <p class="pane-label">Why it reached you</p>
+          <div class="match-head">
+            <svg class="ring" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <circle class="ring-track" cx="32" cy="32" r="27"/>
+              <circle class="ring-fill" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="78 100"
+                      transform="rotate(-90 32 32)"/>
+              <text x="32" y="37" text-anchor="middle">78%</text>
+            </svg>
+            <div><b>A strong match</b><small>Scored against the profile you set up in the bot</small></div>
+          </div>
+          <ul class="fit">
+            <li><span>Role</span><b>Backend</b><svg class="icon ok" aria-hidden="true" focusable="false"><use
+                href="#i-check"/></svg></li>
+            <li><span>Experience</span><b>0–2 years asked</b><svg class="icon ok" aria-hidden="true"
+                focusable="false"><use href="#i-check"/></svg></li>
+            <li><span>Where</span><b>Bengaluru, hybrid</b><svg class="icon ok" aria-hidden="true"
+                focusable="false"><use href="#i-check"/></svg></li>
+          </ul>
+          <div class="skill-row"><span class="skill-label">You have</span>
+            <span class="skill have">Java</span><span class="skill have">Spring Boot</span><span
+                class="skill have">PostgreSQL</span></div>
+          <div class="skill-row"><span class="skill-label">To learn</span>
+            <span class="skill learn">Kafka</span><span class="skill learn">Docker</span></div>
+          <ol class="timeline">
+            <li><time>09:39</time>Posted on Stripe's careers page</li>
+            <li><time>09:41</time>In your Telegram, with the link to apply</li>
+            <li class="next"><time>Next</time>Practice the interview on Fledgling</li>
+          </ol>
+        </div>
       </div>
-      <p class="float-chip" aria-hidden="true"><span class="live-dot"></span>Sent 2 min after it went live</p>
-      <figcaption>An example alert, as it arrives in Telegram.</figcaption>
-    </figure>
+    </div>
+  </section>
+
+  <!--
+    Companies whose boards are watched, a few of the hundreds: light silhouettes made by scripts/logos/LogoCloud.java.
+    Two copies of the list scroll as one, so the loop has no seam; the second is hidden from screen readers.
+  -->
+  <section class="logo-cloud" aria-labelledby="teams">
+    <p id="teams" class="logo-cloud-label">Fresh jobs from teams like these, and hundreds more</p>
+    <div class="marquee">
+      <ul class="marquee-track">
+        <li th:each="l : ${logos}"><img th:src="|/img/cloud/${l.key}.png?v=1|" th:alt="${l.value}"
+              decoding="async"></li>
+      </ul>
+      <ul class="marquee-track" aria-hidden="true">
+        <li th:each="l : ${logos}"><img th:src="|/img/cloud/${l.key}.png?v=1|" alt="" decoding="async"></li>
+      </ul>
+    </div>
   </section>
 
   <section class="section wrap" aria-labelledby="now">
-    <div class="section-head">
-      <p class="kicker">Right now</p>
-      <h2 id="now">Running around the clock</h2>
-      <p class="muted">Live numbers from production, refreshed every minute.</p>
-    </div>
     <div class="numbers">
-      <div class="tile"><span class="number" th:text="${home.boards()}">0</span><span>boards checked</span></div>
-      <div class="tile"><span class="number" th:text="${home.postings24h()}">0</span>
-        <span>new postings, last 24 h</span></div>
-      <div class="tile"><span class="number" th:text="${home.alerts7d()}">0</span>
-        <span>alerts sent, last 7 days</span></div>
-      <div class="tile"><span class="number" th:text="${home.p95Delivery()}">–</span>
-        <span>p95 from job found to alert</span></div>
+      <div class="number-cell">
+        <h2 id="now" class="kicker">Right now</h2>
+        <p class="muted">Live from production, refreshed every minute.</p>
+      </div>
+      <div class="number-cell"><span class="number" th:text="${home.postings24h()}">0</span>
+        <span>new postings found in the last 24 hours</span></div>
+      <div class="number-cell"><span class="number" th:text="${home.openTechJobs()}">0</span>
+        <span>open tech roles in the live feed</span></div>
+      <div class="number-cell"><span class="number" th:text="${home.p95Delivery()}">–</span>
+        <span>from a job found to its alert sent (p95)</span></div>
     </div>
   </section>
 
@@ -76,40 +138,106 @@
     <div class="section-head split">
       <div>
         <p class="kicker">Just found</p>
-        <h2 id="found">Fresh off the boards</h2>
-        <p class="muted">The newest tech roles, in India, remote and abroad.</p>
+        <h2 id="found">Fresh off the <em class="accent">boards</em></h2>
+        <p class="muted">The newest tech roles, in India, remote and abroad. Each comes with a mock interview.</p>
       </div>
-      <a class="more" href="/live">Open the live feed →</a>
+      <a class="button ghost small" href="/live">Open the live feed<svg class="icon" aria-hidden="true"
+          focusable="false"><use href="#i-arrow"/></svg></a>
     </div>
     <ul class="feed panel">
       <th:block th:each="p : ${latest}"><li th:replace="~{fragments :: job(${p}, '')}"></li></th:block>
     </ul>
   </section>
 
+  <section class="section wrap" aria-labelledby="why">
+    <div class="section-head center">
+      <p class="kicker">Why EarlyBird</p>
+      <h2 id="why">Built for the <em class="accent">first few minutes</em></h2>
+      <p class="muted">Apply while a posting is minutes old, not days, and walk in having practiced it.</p>
+    </div>
+    <div class="bento">
+      <article class="panel cell wide">
+        <div class="mini mini-match" aria-hidden="true">
+          <span class="mini-score">78<small>%</small></span>
+          <span class="mini-bars"><i class="w90"></i><i class="w70"></i><i class="w85"></i></span>
+        </div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Matched to you</h3>
+        <p>Gemini reads each new posting for role, seniority, years, location and skills, and scores it against your
+          profile. Strong matches arrive at once, near misses in one evening digest.</p>
+      </article>
+      <article class="panel cell">
+        <ol class="mini mini-time" aria-hidden="true">
+          <li><b>09:39</b>Posted</li>
+          <li><b>09:41</b>Alert sent</li>
+        </ol>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-rise"/></svg>Within minutes</h3>
+        <p>Boards with fresh jobs are checked every few minutes, straight from the company's own careers page.</p>
+      </article>
+      <article class="panel cell">
+        <div class="mini mini-skills" aria-hidden="true">
+          <span class="skill have">Java</span><span class="skill have">SQL</span><span class="skill learn">Kafka</span>
+        </div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-sprout"/></svg>Know the gap</h3>
+        <p>Every alert lists the skills you have and the ones to learn, so you know what to brush up first.</p>
+      </article>
+      <article class="panel cell">
+        <div class="mini mini-scores" aria-hidden="true">
+          <span><i class="w100"></i>5/5</span><span><i class="w80"></i>4/5</span><span><i class="w60"></i>3/5</span>
+        </div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg>Practice it, free</h3>
+        <p>One tap opens a Fledgling mock interview for that job, already filled in with the role, company and
+          skills.</p>
+      </article>
+      <article class="panel cell">
+        <div class="mini mini-levels" aria-hidden="true">
+          <span>Intern</span><span>Fresher</span><span>Junior</span><span>Mid</span><span>Senior</span><span>Staff</span>
+        </div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cap"/></svg>Every level</h3>
+        <p>Internships and fresher roles first, and senior and staff roles too: the live feed filters by level.</p>
+      </article>
+      <article class="panel cell">
+        <ul class="mini mini-list" aria-hidden="true">
+          <li>Read in memory</li><li>Never stored</li><li><code>/delete</code> erases all</li>
+        </ul>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>Private by design</h3>
+        <p>Your resume is read once for skills and years, then dropped. Send <code>/delete</code> and everything is
+          gone.</p>
+      </article>
+      <article class="panel cell wide">
+        <div class="mini mini-sources" aria-hidden="true">
+          <span>Greenhouse</span><span>Lever</span><span>Ashby</span><span>Keka</span>
+        </div>
+        <h3><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>Straight from the
+          source</h3>
+        <p>Hundreds of companies' own job boards, from Indian startups to global names, in India, remote and abroad.
+          No reposts from aggregators, so the link always goes to the real application.</p>
+      </article>
+    </div>
+  </section>
+
   <section class="section wrap" aria-labelledby="how">
-    <div class="section-head">
+    <div class="section-head center">
       <p class="kicker">How it works</p>
-      <h2 id="how">From a new job to a ready answer</h2>
+      <h2 id="how">From a new job to a <em class="accent">ready answer</em></h2>
     </div>
     <ol class="steps">
-      <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
+      <li>
+        <span class="step-number" aria-hidden="true">01</span>
         <h3>Tell it what you want</h3>
         <p>Open the bot and pick your roles, cities and experience. Internships too, if you like.</p>
       </li>
-      <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+      <li>
+        <span class="step-number" aria-hidden="true">02</span>
         <h3>Add your resume</h3>
         <p>Optional. EarlyBird keeps only your skills and years of experience, never the file.</p>
       </li>
-      <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+      <li>
+        <span class="step-number" aria-hidden="true">03</span>
         <h3>Get the alert</h3>
         <p>Within minutes of a matching job going live, or in one digest at 20:00 IST.</p>
       </li>
-      <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i
-            class="on"></i></span>
+      <li>
+        <span class="step-number" aria-hidden="true">04</span>
         <h3>Practice the interview</h3>
         <p>Run a free AI mock interview for that role on <a th:href="${fledglingUrl}">Fledgling</a>, before the real
           one.</p>
@@ -120,69 +248,44 @@
   <section class="section wrap fledgling" aria-labelledby="practice">
     <div class="fledgling-copy">
       <p class="kicker">Then, the interview</p>
-      <h2 id="practice">Walk in having already answered it once</h2>
+      <h2 id="practice">Walk in having <em class="accent">already answered</em> it once</h2>
       <p class="muted">Fledgling is EarlyBird's sibling. It runs a free AI mock interview for the role you're going
-        for, with questions written for the job and your resume, and honest feedback on every answer.</p>
+        for, with questions written for the job and your resume, and a score on four skills after every answer.</p>
       <ul class="ticks">
         <li>Questions for the exact role, tailored to your resume</li>
         <li>Answer out loud or by typing, at your own pace</li>
-        <li>A score and specific coaching for each answer</li>
+        <li>Scored on relevance, depth, structure and communication</li>
+        <li>A coaching plan at the end, with what to fix first</li>
       </ul>
-      <div class="actions">
-        <a class="button primary" th:href="${fledglingUrl}">Try a free mock interview <span
-            aria-hidden="true">↗</span></a>
+      <div class="cta-row left">
+        <a class="button primary" th:href="${fledglingUrl}">Try a free mock interview<svg class="icon"
+            aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a>
+        <a class="button ghost" th:href="${fledglingUrl + 'dashboard/new?type=system-design'}">A system design
+          round</a>
       </div>
     </div>
     <figure class="interview" aria-hidden="true">
       <div class="interview-bar">
-        <span class="rec"></span><strong>Fledgling</strong><small>Mock interview · Backend Engineer I</small>
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="address"><svg class="icon" focusable="false"><use href="#i-lock"/></svg>interview room</span>
       </div>
       <div class="interview-body">
-        <p class="q-label">Question 2 of 5 · Technical</p>
+        <p class="q-label"><span>Question 2 of 5</span><span class="tag-pill">Technical</span></p>
         <p class="question">Tell me about an API you made faster. What did you measure first?</p>
-        <p class="answer">"I profiled the slow endpoint first, and found an N+1 query on the orders page…"</p>
+        <div class="answer">
+          <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <p>"I profiled the slow endpoint first, and found an N+1 query on the orders page…"</p>
+        </div>
         <div class="feedback">
-          <span class="score">8<small>/10</small></span>
-          <p><b>Clear and specific.</b> Next time, give the latency before and after the fix.</p>
+          <div class="feedback-head"><b>Feedback</b><span class="score">4.0</span></div>
+          <p class="bar-row"><span>Relevance</span><i class="w100"></i><b>5/5</b></p>
+          <p class="bar-row"><span>Depth</span><i class="w80"></i><b>4/5</b></p>
+          <p class="bar-row"><span>Structure</span><i class="w80"></i><b>4/5</b></p>
+          <p class="bar-row"><span>Communication</span><i class="w60"></i><b>3/5</b></p>
+          <p class="tip">Next time, give the latency before and after the fix.</p>
         </div>
       </div>
     </figure>
-  </section>
-
-  <section class="section wrap" aria-labelledby="why">
-    <div class="section-head">
-      <p class="kicker">Why EarlyBird</p>
-      <h2 id="why">Built for the first few minutes</h2>
-      <p class="muted">Apply while a posting is minutes old, not days.</p>
-    </div>
-    <div class="features">
-      <div class="panel feature">
-        <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <h3>Straight from the source</h3>
-        <p>Greenhouse, Lever, Ashby and Keka boards of hundreds of companies, in India and around the world. The
-          busiest are checked every 3 minutes.</p>
-      </div>
-      <div class="panel feature">
-        <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-        <h3>Matched to you</h3>
-        <p>Gemini reads each new posting for role, seniority, years, location and skills, and scores it against your
-          profile.</p>
-      </div>
-      <div class="panel feature">
-        <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg>
-        <h3>Know the gap</h3>
-        <p>Every alert lists the skills you have and the ones to learn, so you know what to brush up first.</p>
-      </div>
-      <div class="panel feature">
-        <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M12 3 20 6v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        <h3>Private by design</h3>
-        <p>Your resume is read in memory and never stored. Send <code>/delete</code> and everything is gone.</p>
-      </div>
-    </div>
   </section>
 
   <section class="section wrap" aria-labelledby="hood">
@@ -193,10 +296,10 @@
         512&nbsp;MB instance.</p>
     </div>
     <ol class="pipeline">
-      <li><span class="node">Poll</span><span>Checks job boards on a schedule, the busiest every 3 minutes</span></li>
+      <li><span class="node">Poll</span><span>Checks job boards on a budget, the busiest first</span></li>
       <li><span class="node">Tag</span><span>Gemini extracts role, years, location and skills</span></li>
       <li><span class="node">Match</span><span>Scores each new posting against every profile</span></li>
-      <li><span class="node">Alert</span><span>Sends it on Telegram, with Apply and feedback buttons</span></li>
+      <li><span class="node">Alert</span><span>Sends it on Telegram, with Apply and Mock interview buttons</span></li>
     </ol>
     <ul class="chips tech">
       <li>Java 25</li><li>Spring Boot 4</li><li>Kafka</li><li>PostgreSQL</li><li>Redis</li><li>Gemini</li>
@@ -206,15 +309,17 @@
   </section>
 
   <section class="finale wrap" aria-labelledby="cta">
-    <svg th:replace="~{fragments :: logo}"></svg>
-    <h2 id="cta">Be the early bird.</h2>
-    <p class="muted">Setup takes about a minute, and it's free.</p>
-    <p class="actions center">
-      <a class="button primary" th:href="${telegramUrl}">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
-        Open in Telegram</a>
-    </p>
+    <div class="finale-card">
+      <svg th:replace="~{fragments :: logo}"></svg>
+      <h2 id="cta">Your next job just went live. <em class="accent">Be first.</em></h2>
+      <p class="muted">Setup takes about a minute in Telegram, and it's free.</p>
+      <div class="cta-row">
+        <a class="button primary" th:href="${telegramUrl}"><svg class="icon" aria-hidden="true"
+            focusable="false"><use href="#i-send"/></svg>Get alerts on Telegram</a>
+        <a class="button ghost" href="/live">Browse live jobs<svg class="icon" aria-hidden="true"
+            focusable="false"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
   </section>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>

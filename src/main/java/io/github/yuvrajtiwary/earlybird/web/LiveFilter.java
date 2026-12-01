@@ -15,7 +15,8 @@ import java.util.Map;
  *
  * @param role  a role category's database value, or null for all
  * @param where {@code india} (located in India), {@code remote}, or null for anywhere
- * @param level {@code fresher} (fresher-friendly), {@code internship}, or null for any
+ * @param level {@code fresher} (fresher-friendly), {@code internship}, a seniority from {@link #SENIORITY}
+ *              ({@code junior}, {@code mid}, {@code senior}, {@code staff}; issue #98), or null for any
  * @param q     words the title or company must contain, or null
  */
 public record LiveFilter(String role, String where, String level, String q) {
@@ -23,7 +24,11 @@ public record LiveFilter(String role, String where, String level, String q) {
     static final int MAX_QUERY = 60;
     /** In the order the filter lists them. */
     static final Map<String, String> PLACES = ordered("india", "India", "remote", "Remote");
-    static final Map<String, String> LEVELS = ordered("fresher", "Fresher-friendly", "internship", "Internships");
+    static final Map<String, String> LEVELS = ordered("fresher", "Fresher-friendly", "internship", "Internships",
+            "junior", "Junior", "mid", "Mid-level", "senior", "Senior", "staff", "Staff and above");
+    /** The tagger's seniority values behind each seniority level. */
+    static final Map<String, List<String>> SENIORITY = Map.of("junior", List.of("new_grad", "junior"),
+            "mid", List.of("mid"), "senior", List.of("senior"), "staff", List.of("staff_plus"));
     static final LiveFilter NONE = new LiveFilter(null, null, null, null);
 
     static LiveFilter of(String role, String where, String level, String q) {
@@ -51,6 +56,7 @@ public record LiveFilter(String role, String where, String level, String q) {
 
     LiveQuery query() {
         return new LiveQuery(role == null ? null : List.of(role), "india".equals(where) ? CatchUp.INDIA_LOCATION : null,
-                "remote".equals(where), "fresher".equals(level), "internship".equals(level), q);
+                "remote".equals(where), "fresher".equals(level), "internship".equals(level),
+                level == null ? null : SENIORITY.get(level), q);
     }
 }

@@ -38,5 +38,20 @@ class LiveFilterTest {
         assertThat(remote.locationPattern()).isNull();
         assertThat(remote.remote()).isTrue();
         assertThat(remote.fresherFriendly()).isTrue();
+        assertThat(remote.seniorities()).isNull();
+    }
+
+    /** Issue #98: senior roles too, by the tagger's seniority. */
+    @Test
+    void seniorityLevelsMapToTheTaggersValues() {
+        assertThat(LiveFilter.of(null, null, "Senior", null).query().seniorities()).containsExactly("senior");
+        assertThat(LiveFilter.of(null, null, "staff", null).query().seniorities()).containsExactly("staff_plus");
+        assertThat(LiveFilter.of(null, null, "junior", null).query().seniorities()).containsExactly("new_grad", "junior");
+        assertThat(LiveFilter.of(null, null, "mid", null).query()).extracting(q -> q.seniorities(), q -> q.fresherFriendly())
+                .containsExactly(java.util.List.of("mid"), false);
+        // Every seniority level is offered in the filter, and every offered level means something.
+        assertThat(LiveFilter.LEVELS.keySet()).containsAll(LiveFilter.SENIORITY.keySet());
+        assertThat(LiveFilter.LEVELS.keySet()).allSatisfy(level -> assertThat(
+                LiveFilter.SENIORITY.containsKey(level) || level.equals("fresher") || level.equals("internship")).isTrue());
     }
 }

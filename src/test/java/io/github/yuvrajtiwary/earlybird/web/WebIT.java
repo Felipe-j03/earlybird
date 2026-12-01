@@ -172,7 +172,7 @@ class WebIT {
             assertThat(response.headers().firstValue("Referrer-Policy")).hasValue("strict-origin-when-cross-origin");
         }
         // The home page lists the newest postings too, so their text must be escaped there as well.
-        assertThat(get("/").body()).contains("boards checked", "https://t.me/EarlyBirdTestBot",
+        assertThat(get("/").body()).contains("open tech roles in the live feed", "https://t.me/EarlyBirdTestBot",
                 "https://ai-mock-interview-dev2.vercel.app/").doesNotContain("<script>");
         assertThat(get("/stats").body()).contains("<svg").containsPattern("(<rect[^>]*class=\"bar[^\"]*\"[^>]*>[\\s\\S]*?){28}");
         HttpResponse<String> status = get("/status");
@@ -198,12 +198,18 @@ class WebIT {
         tag(sales, "other");
 
         var newest = stats.latest(new PublicStatsRepository.LiveQuery(Format.ROLES.keySet(), null, false, false, false,
-                null), 50);
+                null, null), 50);
         assertThat(newest).extracting(PublicStatsRepository.LivePosting::id).contains(india, london)
                 .doesNotContain(sales);
         data.clear();
-        assertThat(get("/").body()).contains("Platform Engineer " + tag, "London Engineer " + tag)
+        String home = get("/").body();
+        assertThat(home).contains("Platform Engineer " + tag, "London Engineer " + tag)
                 .doesNotContain("Account Executive " + tag);
+        // Issue #98: each job has a Practice link to a Fledgling interview for it, with its title and skills.
+        assertThat(home).contains("dashboard/new?type=technical&amp;role=Platform+Engineer+" + tag
+                + "&amp;company=Home+" + tag + "&amp;skills=Java");
+        // The top bar is plain links; the call to action lives in the hero.
+        assertThat(Jsoup.parse(home).select("header .button")).isEmpty();
     }
 
     /** Issue #94: /live filters by role, place, level and words, and anything unknown is ignored. */
@@ -228,6 +234,9 @@ class WebIT {
         assertThat(get("/live?where=mars&level=ceo&q=" + tag).body())
                 .contains("Pune Engineer " + tag, "London Engineer " + tag);
         assertThat(get("/live?q=%25%25%25" + tag).body()).doesNotContain("Engineer " + tag);
+        // Issue #98: levels by seniority too. Both postings are tagged junior.
+        assertThat(get("/live?level=junior&q=" + tag).body()).contains("Pune Engineer " + tag, "London Engineer " + tag);
+        assertThat(get("/live?level=senior&q=" + tag).body()).doesNotContain("Engineer " + tag);
     }
 
     private void tag(UUID posting, String role) {
@@ -279,6 +288,11 @@ class WebIT {
                 .contains("max-age=31536000", "public", "immutable");
         assertThat(get("/style.css").headers().firstValue("Cache-Control")).get().asString()
                 .contains("max-age=86400").doesNotContain("immutable");
+        // Issue #98: the home page's own pictures too.
+        HttpResponse<String> picture = get("/img/stripe-card.png?v=1");
+        assertThat(picture.statusCode()).isEqualTo(200);
+        assertThat(picture.headers().firstValue("Cache-Control")).get().asString()
+                .contains("max-age=31536000", "immutable");
     }
 
     @Test

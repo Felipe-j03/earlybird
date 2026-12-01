@@ -9,7 +9,7 @@ EarlyBird sends you a Telegram alert within minutes of a matching job going live
 
 **Sibling project:** [Fledgling](https://github.com/yuvrajtiwary-bitmesraece/fledgling) helps with the next step: free AI mock interviews tailored to the role and your resume, with scored feedback on every answer. EarlyBird finds the job, and Fledgling gets you ready for its interview.
 
-> **Status:** live. Try the bot [@EarlyBirdJobsBot](https://t.me/EarlyBirdJobsBot) and the website <https://earlybirdjobs.netlify.app>, which run on Render's free tier (Netlify proxies that address to the app on Render; see [`deploy/netlify/`](deploy/netlify/README.md)) and watch 342 companies that hire in India. What changed in each version is in [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/yuvrajtiwary-bitmesraece/earlybird/releases). The full design is in [docs/earlybird-spec.md](docs/earlybird-spec.md); design decisions and trade-offs are in [docs/interview-notes.md](docs/interview-notes.md).
+> **Status:** live. Try the bot [@EarlyBirdJobsBot](https://t.me/EarlyBirdJobsBot) and the website <https://earlybirdjobs.netlify.app>, which run on Render's free tier (Netlify proxies that address to the app on Render; see [`deploy/netlify/`](deploy/netlify/README.md)) and watch over 600 companies that hire in India, remotely or abroad. What changed in each version is in [CHANGELOG.md](CHANGELOG.md) and the [releases](https://github.com/yuvrajtiwary-bitmesraece/earlybird/releases). The full design is in [docs/earlybird-spec.md](docs/earlybird-spec.md); design decisions and trade-offs are in [docs/interview-notes.md](docs/interview-notes.md).
 
 ## How it works
 
@@ -164,8 +164,8 @@ Read-only and no login, in the bot's navy and alpenglow look. The only JavaScrip
 
 | Page | Shows |
 |---|---|
-| `/` | the pitch, Open in Telegram and Browse live jobs, an example alert, live numbers (boards checked, new postings in 24 h, alerts in 7 days, p95 delivery time), the 5 newest tech jobs, 4 steps, and Fledgling for practicing the interview |
-| `/live` | the newest 50 open postings with each company's logo (or its role's icon), filtered by role, place (India, remote), level (fresher-friendly, internships) and a search: `?role=backend&where=india&level=fresher&q=java`. It refreshes every minute |
+| `/` | the pitch with Get alerts on Telegram and Browse live jobs, shortcuts into the live feed (fresher jobs in India, internships, AI & ML, backend, remote, senior roles), an example alert in a product window, a strip of company logos, live numbers (new postings in 24 h, open tech roles, p95 delivery time), the 5 newest tech jobs, a feature grid, 4 steps, and Fledgling for practicing the interview |
+| `/live` | the newest 50 open postings with each company's logo (or its role's icon), filtered by role, place (India, remote), level (fresher-friendly, internships, junior, mid-level, senior, staff and above) and a search: `?role=backend&where=india&level=fresher&q=java`. Every job has a **Practice** link to a Fledgling mock interview for it. It refreshes every minute |
 | `/stats` | 14 days of postings and alerts (SVG bars), p50/p95 latency, alert relevance, top hiring companies, top skills in fresher-friendly jobs |
 | `/status` | database, Redis and Kafka status, the last successful check, Gemini budget left |
 | `/privacy` | what's stored, Gemini processing, retention, `/delete` |
