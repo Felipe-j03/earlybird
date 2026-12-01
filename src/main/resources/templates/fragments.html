@@ -21,13 +21,16 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header th:fragment="nav" class="nav">
-  <a class="brand" href="/">🐦 EarlyBird</a>
-  <nav>
-    <a href="/live">Live</a>
-    <a href="/stats">Stats</a>
-    <a href="/status">Status</a>
-    <a href="/privacy">Privacy</a>
+<header th:fragment="nav(current)" class="nav">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <a class="brand" href="/" th:attr="aria-current=${current == '/' ? 'page' : null}">
+    <span aria-hidden="true">🐦</span> EarlyBird
+  </a>
+  <nav aria-label="Main">
+    <a href="/live" th:attr="aria-current=${current == '/live' ? 'page' : null}">Live</a>
+    <a href="/stats" th:attr="aria-current=${current == '/stats' ? 'page' : null}">Stats</a>
+    <a href="/status" th:attr="aria-current=${current == '/status' ? 'page' : null}">Status</a>
+    <a href="/privacy" th:attr="aria-current=${current == '/privacy' ? 'page' : null}">Privacy</a>
   </nav>
 </header>
 <footer th:fragment="footer" class="footer">

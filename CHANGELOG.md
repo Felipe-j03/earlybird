@@ -28,6 +28,10 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 - `robots.txt` asks crawlers to skip the API, monitoring and webhook routes
   ([#61](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/61)).
 
+### Fixed
+- Improve website navigation for keyboard and screen-reader users
+  ([#62](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/62)).
+
 ## [1.3.0] - 2026-11-30
 
 ### Added

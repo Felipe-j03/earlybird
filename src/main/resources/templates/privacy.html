@@ -2,8 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Privacy', false)}"></head>
 <body>
-<header th:replace="~{fragments :: nav}"></header>
-<main class="prose">
+<header th:replace="~{fragments :: nav('/privacy')}"></header>
+<main id="content" tabindex="-1" class="prose">
   <h1>Privacy</h1>
 
   <h2>What we store</h2>

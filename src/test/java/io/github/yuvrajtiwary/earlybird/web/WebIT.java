@@ -25,6 +25,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -174,6 +175,23 @@ class WebIT {
         BuildProperties build = buildProperties.getIfAvailable();
         if (build != null) {
             assertThat(status.body()).contains("Version", build.getVersion());
+        }
+    }
+
+    @Test
+    void pagesHaveKeyboardAccessibleNavigation() throws Exception {
+        for (String page : List.of("/", "/live", "/stats", "/status", "/privacy")) {
+            HttpResponse<String> response = get(page);
+            assertThat(response.statusCode()).as(page).isEqualTo(200);
+            var document = Jsoup.parse(response.body());
+            var skipLink = document.selectFirst("a[href]");
+            assertThat(skipLink).as("%s has a skip link as its first link", page).isNotNull();
+            assertThat(skipLink.attr("href")).isEqualTo("#content");
+            assertThat(skipLink.text()).isEqualTo("Skip to content");
+            assertThat(document.select("main#content[tabindex=-1]")).hasSize(1);
+            assertThat(document.select("header nav[aria-label]")).hasSize(1);
+            assertThat(document.select("header .brand [aria-hidden=true]")).hasSize(1);
+            assertThat(document.select("header a[aria-current=page]").eachAttr("href")).containsExactly(page);
         }
     }
 
