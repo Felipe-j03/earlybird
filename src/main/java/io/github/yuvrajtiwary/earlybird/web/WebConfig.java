@@ -1,8 +1,10 @@
 package io.github.yuvrajtiwary.earlybird.web;
 
 import io.github.yuvrajtiwary.earlybird.common.AdminAlerts;
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.common.redis.RedisGuard;
 import io.github.yuvrajtiwary.earlybird.config.ConditionalOnRole;
+import io.github.yuvrajtiwary.earlybird.config.EarlyBirdProperties;
 import io.github.yuvrajtiwary.earlybird.config.Role;
 import io.github.yuvrajtiwary.earlybird.enrich.GeminiBudget;
 import io.github.yuvrajtiwary.earlybird.events.KafkaMonitor;
@@ -27,7 +29,8 @@ class WebConfig {
     /** The company domains with a small logo tile in {@code static/logos/mini/} (issue #94), read once from the jar. */
     @Bean
     PublicData publicData(PublicStatsRepository stats, ObjectProvider<KafkaMonitor> kafka,
-            ObjectProvider<RedisGuard> redis, ObjectProvider<GeminiBudget> gemini, Clock clock) throws IOException {
+            ObjectProvider<RedisGuard> redis, ObjectProvider<GeminiBudget> gemini, Clock clock,
+            EarlyBirdProperties properties) throws IOException {
         java.util.Set<String> domains = new java.util.HashSet<>();
         for (var tile : new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
                 .getResources("classpath:static/logos/mini/*.png")) {
@@ -36,7 +39,8 @@ class WebConfig {
                 domains.add(name.substring(0, name.length() - ".png".length()));
             }
         }
-        return new PublicData(stats, kafka, redis, gemini, clock, domains);
+        return new PublicData(stats, kafka, redis, gemini, clock, domains,
+                new PrepLink(properties.alerts().prepLinkTemplate()));
     }
 
     /**
@@ -49,8 +53,8 @@ class WebConfig {
     }
 
     /**
-     * Card and logo URLs carry {@code ?v=}, and a changed picture gets a new version, so browsers and edges may keep
-     * them for a year; the stylesheet for a day (issue #56).
+     * Card, logo and website picture ({@code /img/}, issue #98) URLs carry {@code ?v=}, and a changed picture gets a
+     * new version, so browsers and edges may keep them for a year; the stylesheet for a day (issue #56).
      */
     @Bean
     org.springframework.web.servlet.config.annotation.WebMvcConfigurer staticCaching() {
@@ -63,6 +67,8 @@ class WebConfig {
                 registry.addResourceHandler("/cards/**").addResourceLocations("classpath:/static/cards/")
                         .setCacheControl(year);
                 registry.addResourceHandler("/logos/**").addResourceLocations("classpath:/static/logos/")
+                        .setCacheControl(year);
+                registry.addResourceHandler("/img/**").addResourceLocations("classpath:/static/img/")
                         .setCacheControl(year);
                 registry.addResourceHandler("/style.css").addResourceLocations("classpath:/static/")
                         .setCacheControl(org.springframework.http.CacheControl.maxAge(java.time.Duration.ofDays(1))

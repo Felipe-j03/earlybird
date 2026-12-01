@@ -2,6 +2,7 @@ package io.github.yuvrajtiwary.earlybird.web;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.common.redis.RedisGuard;
 import io.github.yuvrajtiwary.earlybird.enrich.GeminiBudget;
 import io.github.yuvrajtiwary.earlybird.events.KafkaMonitor;
@@ -33,16 +34,18 @@ public class PublicData {
     static final int HOME_LATEST = 5;
     static final int DAYS = 14;
 
-    public record Home(int boards, int postings24h, int alerts7d, String p95Delivery) {}
+    /** @param openTechJobs open postings in a tech role (issue #98), the home page's "right now" number */
+    public record Home(int boards, int postings24h, int alerts7d, String p95Delivery, int openTechJobs) {}
 
     /**
      * A job on /live and the home page.
      *
      * @param roleLabel the role category's label, such as "Backend", or null when untagged or not a tech role
      * @param logo      the company's small logo tile ({@code /logos/mini/<domain>.png}), or null if it has none
+     * @param practice  a mock interview for this job on Fledgling (issue #98), or null when prep links are off
      */
     public record LiveRow(String company, String title, String location, String tags, String role, String found,
-            String url, Instant firstSeenAt, String roleLabel, String logo) {}
+            String url, Instant firstSeenAt, String roleLabel, String logo, String practice) {}
 
     /** One SVG bar, positioned in a 0..600 × 0..160 drawing. */
     public record Bar(String day, int value, int x, int y, int width, int height) {}
@@ -62,11 +65,16 @@ public class PublicData {
     private final Clock clock;
     private final Cache<String, Object> cache;
     private final Set<String> logoDomains;
+    private final PrepLink prepLink;
 
-    /** @param logoDomains the company domains with a logo tile under {@code static/logos/mini/} */
+    /**
+     * @param logoDomains the company domains with a logo tile under {@code static/logos/mini/}
+     * @param prepLink    the Practice link on every job, the same one as the alert's Mock interview button
+     */
     public PublicData(PublicStatsRepository stats, ObjectProvider<KafkaMonitor> kafka, ObjectProvider<RedisGuard> redis,
-            ObjectProvider<GeminiBudget> gemini, Clock clock, Set<String> logoDomains) {
+            ObjectProvider<GeminiBudget> gemini, Clock clock, Set<String> logoDomains, PrepLink prepLink) {
         this.logoDomains = Set.copyOf(logoDomains);
+        this.prepLink = prepLink;
         this.stats = stats;
         this.kafka = kafka;
         this.redis = redis;
@@ -85,7 +93,8 @@ public class PublicData {
             Instant now = clock.instant();
             return new Home(stats.enabledBoards(), stats.newPostingsSince(now.minus(Duration.ofHours(24))),
                     stats.alertsSentSince(now.minus(Duration.ofDays(7))),
-                    Format.seconds(stats.deliveryLag(now.minus(Duration.ofDays(7)), now).p95()));
+                    Format.seconds(stats.deliveryLag(now.minus(Duration.ofDays(7)), now).p95()),
+                    stats.openPostingsIn(Format.ROLES.keySet()));
         });
     }
 
@@ -110,7 +119,7 @@ public class PublicData {
     public List<LiveRow> newestTechJobs() {
         return cached("home:latest", () -> {
             Instant now = clock.instant();
-            LiveQuery tech = new LiveQuery(Format.ROLES.keySet(), null, false, false, false, null);
+            LiveQuery tech = new LiveQuery(Format.ROLES.keySet(), null, false, false, false, null, null);
             return stats.latest(tech, HOME_LATEST).stream().map(p -> row(p, now)).toList();
         });
     }
@@ -121,7 +130,8 @@ public class PublicData {
         return new LiveRow(p.company(), p.title(), p.location() == null ? "" : p.location(),
                 p.role() == null ? "tagging…" : Format.tags(p.seniority(), p.workMode(), p.minYears(), p.maxYears()),
                 p.role(), Format.ago(p.firstSeenAt(), now), p.url(), p.firstSeenAt(),
-                p.role() == null ? null : Format.ROLES.get(p.role()), logo);
+                p.role() == null ? null : Format.ROLES.get(p.role()), logo,
+                prepLink.forJob(p.title(), p.company(), p.skills()));
     }
 
     public Stats stats() {

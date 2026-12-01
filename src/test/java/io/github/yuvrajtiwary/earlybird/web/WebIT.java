@@ -198,7 +198,7 @@ class WebIT {
         tag(sales, "other");
 
         var newest = stats.latest(new PublicStatsRepository.LiveQuery(Format.ROLES.keySet(), null, false, false, false,
-                null), 50);
+                null, null), 50);
         assertThat(newest).extracting(PublicStatsRepository.LivePosting::id).contains(india, london)
                 .doesNotContain(sales);
         data.clear();
@@ -228,6 +228,9 @@ class WebIT {
         assertThat(get("/live?where=mars&level=ceo&q=" + tag).body())
                 .contains("Pune Engineer " + tag, "London Engineer " + tag);
         assertThat(get("/live?q=%25%25%25" + tag).body()).doesNotContain("Engineer " + tag);
+        // Issue #98: levels by seniority too. Both postings are tagged junior.
+        assertThat(get("/live?level=junior&q=" + tag).body()).contains("Pune Engineer " + tag, "London Engineer " + tag);
+        assertThat(get("/live?level=senior&q=" + tag).body()).doesNotContain("Engineer " + tag);
     }
 
     private void tag(UUID posting, String role) {
