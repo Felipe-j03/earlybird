@@ -1,36 +1,50 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Live postings', true)}"></head>
+<head th:replace="~{fragments :: head('Live postings', false)}"></head>
 <body>
 <header th:replace="~{fragments :: nav('/live')}"></header>
 <main id="content" tabindex="-1" class="page wrap">
   <div class="page-head">
+    <a th:replace="~{fragments :: back}"></a>
     <p class="kicker">Live feed</p>
     <h1>Latest postings</h1>
-    <p>The 50 newest open jobs found on the boards we check. This page refreshes every minute.</p>
+    <p>The 50 newest open jobs from every board we check, in India and abroad. The list refreshes every minute.</p>
   </div>
-  <nav class="filters">
-    <a href="/live" th:classappend="${selected == null} ? 'on'">All</a>
-    <a th:each="r : ${roles}" th:href="@{/live(role=${r.key})}" th:text="${r.value}"
-       th:classappend="${selected == r.key} ? 'on'">Backend</a>
-  </nav>
-  <p th:if="${rows.isEmpty()}" class="panel empty muted">Nothing yet for this role.</p>
+  <p class="prep-note">Found one you like? <a th:href="${fledglingUrl}">Practice the interview on Fledgling
+    <span aria-hidden="true">↗</span></a>, free AI mock interviews for the exact role.</p>
+  <form class="filter-bar panel" method="get" action="/live" role="search" aria-label="Filter jobs">
+    <label class="field"><span>Role</span>
+      <select name="role">
+        <option value="">All roles</option>
+        <option th:each="r : ${roles}" th:value="${r.key}" th:text="${r.value}"
+                th:selected="${filter.role() == r.key}">Backend</option>
+      </select></label>
+    <label class="field"><span>Where</span>
+      <select name="where">
+        <option value="">Anywhere</option>
+        <option th:each="w : ${places}" th:value="${w.key}" th:text="${w.value}"
+                th:selected="${filter.where() == w.key}">India</option>
+      </select></label>
+    <label class="field"><span>Level</span>
+      <select name="level">
+        <option value="">Any level</option>
+        <option th:each="l : ${levels}" th:value="${l.key}" th:text="${l.value}"
+                th:selected="${filter.level() == l.key}">Fresher-friendly</option>
+      </select></label>
+    <label class="field grow"><span>Search</span>
+      <input type="search" name="q" th:value="${filter.q()}" maxlength="60" placeholder="Company or job title"></label>
+    <div class="filter-actions">
+      <button class="button primary small" type="submit">Show jobs</button>
+      <a th:if="${filter.active()}" class="clear" href="/live">Clear</a>
+    </div>
+  </form>
+  <p th:if="${rows.isEmpty()}" class="panel empty muted">No open jobs match these filters right now. New ones arrive
+    every few minutes, or try fewer filters.</p>
   <ul class="feed panel live" th:unless="${rows.isEmpty()}">
-    <li th:each="p : ${rows}">
-      <span class="badge" aria-hidden="true"
-            th:text="${#strings.isEmpty(p.company()) ? '•'
-              : #strings.toUpperCase(#strings.substring(p.company(), 0, 1))}">S</span>
-      <span class="what">
-        <a class="title" th:href="${p.url()}" th:text="${p.title()}" rel="noopener nofollow">Backend Engineer</a>
-        <span class="where"><span th:text="${p.company()}">ExampleCo</span><span
-              th:unless="${#strings.isEmpty(p.location())}"
-              th:text="' · ' + ${p.location()}"> · Bengaluru</span></span>
-        <span th:if="${!p.tags().isEmpty()}" class="tag" th:text="${p.tags()}">Junior · Hybrid</span>
-      </span>
-      <span class="when" th:text="'found ' + ${p.found()}">found 4 min ago</span>
-    </li>
+    <th:block th:each="p : ${rows}"><li th:replace="~{fragments :: job(${p}, 'found ')}"></li></th:block>
   </ul>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
+<script src="/live.js?v=1" defer></script>
 </body>
 </html>

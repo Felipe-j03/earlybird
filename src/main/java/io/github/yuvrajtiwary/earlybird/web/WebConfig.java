@@ -24,10 +24,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @ConditionalOnRole(Role.WEB)
 class WebConfig {
 
+    /** The company domains with a small logo tile in {@code static/logos/mini/} (issue #94), read once from the jar. */
     @Bean
     PublicData publicData(PublicStatsRepository stats, ObjectProvider<KafkaMonitor> kafka,
-            ObjectProvider<RedisGuard> redis, ObjectProvider<GeminiBudget> gemini, Clock clock) {
-        return new PublicData(stats, kafka, redis, gemini, clock);
+            ObjectProvider<RedisGuard> redis, ObjectProvider<GeminiBudget> gemini, Clock clock) throws IOException {
+        java.util.Set<String> domains = new java.util.HashSet<>();
+        for (var tile : new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                .getResources("classpath:static/logos/mini/*.png")) {
+            String name = tile.getFilename();
+            if (name != null) {
+                domains.add(name.substring(0, name.length() - ".png".length()));
+            }
+        }
+        return new PublicData(stats, kafka, redis, gemini, clock, domains);
     }
 
     /**

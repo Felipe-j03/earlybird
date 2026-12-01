@@ -62,4 +62,27 @@ class WebControllerTest {
         assertThat(engine.process("status", context)).contains("commit <a", "0123456",
                 WebController.GITHUB + "/commit/" + SHA).doesNotContain("Version");
     }
+
+    /** Issue #94: /live renders its filters (the template reads LiveFilter through SpEL) and an empty result. */
+    @Test
+    void liveRendersItsFiltersAndAnEmptyResult() {
+        var resolver = new ClassLoaderTemplateResolver();
+        resolver.setPrefix("templates/");
+        resolver.setSuffix(".html");
+        resolver.setTemplateMode("HTML");
+        var engine = new SpringTemplateEngine();
+        engine.setTemplateResolver(resolver);
+        var context = new Context();
+        context.setVariable("rows", java.util.List.of());
+        context.setVariable("filter", LiveFilter.of("backend", "india", "fresher", "kotlin"));
+        context.setVariable("roles", Format.ROLES);
+        context.setVariable("places", LiveFilter.PLACES);
+        context.setVariable("levels", LiveFilter.LEVELS);
+
+        assertThat(engine.process("live", context))
+                .contains("<option value=\"backend\" selected=\"selected\">Backend</option>",
+                        "<option value=\"india\" selected=\"selected\">India</option>",
+                        "<option value=\"fresher\" selected=\"selected\">Fresher-friendly</option>",
+                        "value=\"kotlin\"", ">Clear</a>", "No open jobs match these filters", "src=\"/live.js");
+    }
 }

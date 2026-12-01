@@ -132,50 +132,67 @@ public class PublicStatsRepository {
                 .query((rs, row) -> new Count(rs.getString("name"), rs.getInt("n"))).list();
     }
 
-    /** A row of /live: the posting and, once tagged, its tags. */
+    /** A row of /live: the posting, its tags once tagged, and its board's company domain (for the logo). */
     public record LivePosting(UUID id, String company, String title, String location, String url,
-            Instant firstSeenAt, String role, String seniority, String workMode, Double minYears, Double maxYears) {}
+            Instant firstSeenAt, String role, String seniority, String workMode, Double minYears, Double maxYears,
+            String domain) {}
+
+    /**
+     * What /live and the home page filter on (issue #94); null or false means any.
+     *
+     * @param roles           role categories (database values), or null for every posting, tagged or not
+     * @param locationPattern a Postgres {@code ~*} regex the location must match, such as catch-up's India rule
+     * @param text            words the title or the company must contain, case-insensitively
+     */
+    public record LiveQuery(Collection<String> roles, String locationPattern, boolean remote, boolean fresherFriendly,
+            boolean internship, String text) {
+
+        public static LiveQuery role(String role) {
+            return new LiveQuery(role == null ? null : List.of(role), null, false, false, false, null);
+        }
+    }
 
     /** The newest open postings, optionally of one role (database value, e.g. {@code backend}). */
     public List<LivePosting> latest(String role, int limit) {
-        return jdbc.sql("""
-                        select p.id, p.company, p.title, p.location_raw, p.url, p.first_seen_at,
-                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years
-                        from postings p left join posting_tags t on t.posting_id = p.id
-                        where not p.baseline and not p.is_repost and p.closed_at is null
-                          and (cast(:role as text) is null or t.role_category = cast(:role as text))
-                        order by p.first_seen_at desc
-                        limit :limit
-                        """)
-                .param("role", role).param("limit", limit)
-                .query((rs, row) -> new LivePosting(rs.getObject("id", UUID.class), rs.getString("company"),
-                        rs.getString("title"), rs.getString("location_raw"), rs.getString("url"),
-                        Sql.instant(rs, "first_seen_at"), rs.getString("role_category"), rs.getString("seniority"),
-                        rs.getString("work_mode"), Sql.dbl(rs, "min_years"), Sql.dbl(rs, "max_years")))
-                .list();
+        return latest(LiveQuery.role(role), limit);
     }
 
     /**
-     * The newest open postings tagged with one of {@code roles} whose location matches {@code locationPattern} (a
-     * Postgres {@code ~*} regex, such as {@code CatchUp.INDIA_LOCATION}). Walks the newest postings first and stops at
-     * {@code limit}, so it reads a few hundred rows at most.
+     * The newest open postings that match {@code query}. Walks the newest postings through the first_seen_at index
+     * and stops at {@code limit}, so a common filter reads a few hundred rows and a rare one at most the open ones.
      */
-    public List<LivePosting> latestIn(Collection<String> roles, String locationPattern, int limit) {
+    public List<LivePosting> latest(LiveQuery query, int limit) {
+        String like = query.text() == null ? null
+                : "%" + query.text().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         return jdbc.sql("""
                         select p.id, p.company, p.title, p.location_raw, p.url, p.first_seen_at,
-                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years
-                        from postings p join posting_tags t on t.posting_id = p.id
+                               t.role_category, t.seniority, t.work_mode, t.min_years, t.max_years, b.domain
+                        from postings p
+                        left join posting_tags t on t.posting_id = p.id
+                        left join boards b on b.id = p.board_id
                         where not p.baseline and not p.is_repost and p.closed_at is null
-                          and t.role_category = any(cast(:roles as text[]))
-                          and p.location_raw ~* :location
+                          and (cast(:roles as text[]) is null or t.role_category = any(cast(:roles as text[])))
+                          and (cast(:location as text) is null or p.location_raw ~* cast(:location as text))
+                          and (not :remote or t.work_mode = 'remote')
+                          and (not :fresher or t.fresher_friendly)
+                          and (not :internship or t.employment_type = 'internship')
+                          and (cast(:like as text) is null
+                               or p.title ilike cast(:like as text) or p.company ilike cast(:like as text))
                         order by p.first_seen_at desc
                         limit :limit
                         """)
-                .param("roles", roles.toArray(String[]::new)).param("location", locationPattern).param("limit", limit)
+                .param("roles", query.roles() == null ? null : query.roles().toArray(String[]::new))
+                .param("location", query.locationPattern())
+                .param("remote", query.remote())
+                .param("fresher", query.fresherFriendly())
+                .param("internship", query.internship())
+                .param("like", like)
+                .param("limit", limit)
                 .query((rs, row) -> new LivePosting(rs.getObject("id", UUID.class), rs.getString("company"),
                         rs.getString("title"), rs.getString("location_raw"), rs.getString("url"),
                         Sql.instant(rs, "first_seen_at"), rs.getString("role_category"), rs.getString("seniority"),
-                        rs.getString("work_mode"), Sql.dbl(rs, "min_years"), Sql.dbl(rs, "max_years")))
+                        rs.getString("work_mode"), Sql.dbl(rs, "min_years"), Sql.dbl(rs, "max_years"),
+                        rs.getString("domain")))
                 .list();
     }
 

@@ -13,7 +13,6 @@ import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Count;
 import io.github.yuvrajtiwary.earlybird.persistence.Source;
 import io.github.yuvrajtiwary.earlybird.persistence.User;
 import io.github.yuvrajtiwary.earlybird.persistence.UserRepository;
-import io.github.yuvrajtiwary.earlybird.poller.CatchUp;
 import io.github.yuvrajtiwary.earlybird.support.IntegrationTest;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -159,7 +158,7 @@ class WebIT {
         HttpResponse<String> live = get("/live?role=backend");
         assertThat(live.statusCode()).isEqualTo(200);
         assertThat(live.body()).contains("&lt;script&gt;alert(1)&lt;/script&gt; Backend Engineer", "Evil &amp; Co",
-                "Junior · Hybrid", "found just now", "http-equiv=\"refresh\"");
+                "Junior · Hybrid", "found just now", "src=\"/live.js");
         assertThat(live.body()).doesNotContain("<script>");
         assertThat(get("/live?role=frontend").body()).doesNotContain("Evil &amp; Co");
 
@@ -185,9 +184,9 @@ class WebIT {
         }
     }
 
-    /** Issue #87: the home page lists the newest tech jobs in India, not every new posting. */
+    /** Issues #87 and #93: the home page lists the newest tech jobs, in India or abroad, not every new posting. */
     @Test
-    void theHomePageListsTheNewestTechJobsInIndia() throws Exception {
+    void theHomePageListsTheNewestTechJobs() throws Exception {
         Board board = newBoard();
         String tag = UUID.randomUUID().toString().substring(0, 8);
         Instant now = Instant.now();
@@ -198,12 +197,37 @@ class WebIT {
         tag(london, "backend");
         tag(sales, "other");
 
-        var newest = stats.latestIn(Format.ROLES.keySet(), CatchUp.INDIA_LOCATION, 50);
-        assertThat(newest).extracting(PublicStatsRepository.LivePosting::id).contains(india)
-                .doesNotContain(london, sales);
+        var newest = stats.latest(new PublicStatsRepository.LiveQuery(Format.ROLES.keySet(), null, false, false, false,
+                null), 50);
+        assertThat(newest).extracting(PublicStatsRepository.LivePosting::id).contains(india, london)
+                .doesNotContain(sales);
         data.clear();
-        assertThat(get("/").body()).contains("Platform Engineer " + tag)
-                .doesNotContain("London Engineer " + tag, "Account Executive " + tag);
+        assertThat(get("/").body()).contains("Platform Engineer " + tag, "London Engineer " + tag)
+                .doesNotContain("Account Executive " + tag);
+    }
+
+    /** Issue #94: /live filters by role, place, level and words, and anything unknown is ignored. */
+    @Test
+    void theLiveFeedFiltersByRolePlaceLevelAndWords() throws Exception {
+        Board board = newBoard();
+        String tag = UUID.randomUUID().toString().substring(0, 8);
+        Instant now = Instant.now();
+        UUID pune = posting(board, "Filter " + tag, "Pune Engineer " + tag, "Pune, IN", now, null);
+        UUID london = posting(board, "Filter " + tag, "London Engineer " + tag, "London, GB", now, null);
+        tag(pune, "backend");
+        tag(london, "backend");
+        data.clear();
+
+        assertThat(get("/live?role=backend&where=india&q=" + tag).body()).contains("Pune Engineer " + tag)
+                .doesNotContain("London Engineer " + tag);
+        assertThat(get("/live?q=London+Engineer+" + tag).body()).contains("London Engineer " + tag)
+                .doesNotContain("Pune Engineer " + tag);
+        assertThat(get("/live?role=frontend&q=" + tag).body()).doesNotContain("Engineer " + tag)
+                .contains("No open jobs match these filters");
+        // Unknown values are no filter, and a search with LIKE's wildcards matches them literally.
+        assertThat(get("/live?where=mars&level=ceo&q=" + tag).body())
+                .contains("Pune Engineer " + tag, "London Engineer " + tag);
+        assertThat(get("/live?q=%25%25%25" + tag).body()).doesNotContain("Engineer " + tag);
     }
 
     private void tag(UUID posting, String role) {

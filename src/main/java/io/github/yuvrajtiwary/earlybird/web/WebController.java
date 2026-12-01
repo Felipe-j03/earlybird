@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 class WebController {
 
     static final String GITHUB = "https://github.com/yuvrajtiwary-bitmesraece/earlybird";
+    /** Fledgling, EarlyBird's sibling for mock interviews (issue #93). */
+    static final String FLEDGLING = "https://ai-mock-interview-dev2.vercel.app/";
 
     private final PublicData data;
     private final String botUsername;
@@ -42,6 +44,7 @@ class WebController {
     void common(Model model, HttpServletRequest request) {
         model.addAttribute("telegramUrl", "https://t.me/" + botUsername);
         model.addAttribute("githubUrl", GITHUB);
+        model.addAttribute("fledglingUrl", FLEDGLING);
         model.addAttribute("pageUrl", publicBaseUrl + request.getServletPath());
         model.addAttribute("previewImage", previewImage);
     }
@@ -49,16 +52,19 @@ class WebController {
     @GetMapping("/")
     String home(Model model) {
         model.addAttribute("home", data.home());
-        model.addAttribute("latest", data.newestTechJobsInIndia());
+        model.addAttribute("latest", data.newestTechJobs());
         return "index";
     }
 
     @GetMapping("/live")
-    String live(@RequestParam(required = false) String role, Model model) {
-        String selected = Format.role(role).orElse(null);
-        model.addAttribute("rows", data.live(selected));
+    String live(@RequestParam(required = false) String role, @RequestParam(required = false) String where,
+            @RequestParam(required = false) String level, @RequestParam(required = false) String q, Model model) {
+        LiveFilter filter = LiveFilter.of(role, where, level, q);
+        model.addAttribute("rows", data.live(filter.query()));
+        model.addAttribute("filter", filter);
         model.addAttribute("roles", Format.ROLES);
-        model.addAttribute("selected", selected);
+        model.addAttribute("places", LiveFilter.PLACES);
+        model.addAttribute("levels", LiveFilter.LEVELS);
         return "live";
     }
 
