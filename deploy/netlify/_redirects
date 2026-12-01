@@ -1,0 +1,4 @@
+# EarlyBird's website under a shorter name (https://earlybirdjobs.netlify.app): Netlify proxies every path to the
+# app on Render, so there is one site and one source of truth. "200!" serves Render's response at the same address,
+# even for paths where this folder has a file. See README.md next to this file.
+/*  https://earlybird-22ht.onrender.com/:splat  200!

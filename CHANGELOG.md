@@ -29,6 +29,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 - On a day with nothing for the evening digest, the bot sends a short note at 20:00 instead: how many new postings
   it checked and how many alerts reached you, so a quiet day doesn't look like a stopped bot
   ([#89](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/89)).
+- The website is also at <https://earlybirdjobs.netlify.app>, a shorter address for sharing, which Netlify
+  proxies to the app on Render ([#91](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/91)).
 
 ### Changed
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
