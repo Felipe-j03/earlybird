@@ -343,3 +343,145 @@ lever,getwingapp,wingassistant.com,Wing Assistant
 lever,xsolla,xsolla.com,Xsolla
 lever,zeta,zeta.tech,Zeta
 lever,zimperium,zimperium.com,Zimperium
+# Issue #100: companies that post SDE, data and AI/ML roles in India or remotely, found among 12,785 Common Crawl
+# and searched tokens; each had at least one open India or remote tech job on 2026-12-01, and at most 1,000 jobs.
+ashby,arrive,arrive.com,Arrive
+ashby,cloudbees,cloudbees.com,CloudBees
+ashby,ddn,ddn.com,DDN
+ashby,firstwork,firstwork.com,Firstwork
+ashby,railway,railway.com,Railway
+ashby,skyflow,skyflow.com,Skyflow
+ashby,solvd,solvd.com,Solvd
+greenhouse,aidashinc,aidash.com,AiDash
+greenhouse,akko,getakko.com,AKKO
+greenhouse,alpaca,alpaca.markets,Alpaca
+greenhouse,avathon,avathon.com,Avathon
+greenhouse,blinkhealth,blinkhealth.com,Blink Health
+greenhouse,chargepoint,chargepoint.com,ChargePoint
+greenhouse,clearviewhealthcarepartners,clearviewhcp.com,Clearview Healthcare Partners
+greenhouse,cleoindia,cleo.com,Cleo
+greenhouse,codalinc,codal.com,Codal
+greenhouse,convera,convera.com,Convera
+greenhouse,conviva,conviva.com,Conviva
+greenhouse,definitivehcindia,definitivehc.com,Definitive Healthcare
+greenhouse,digitalocean98,digitalocean.com,DigitalOcean
+greenhouse,dunnhumby,dunnhumby.com,dunnhumby
+greenhouse,emergenceai,emergence.ai,Emergence AI
+greenhouse,energyexemplarllc,energyexemplar.com,Energy Exemplar
+greenhouse,epickids,getepic.com,Epic
+greenhouse,equalexperts,equalexperts.com,Equal Experts
+greenhouse,esri,esri.com,Esri
+greenhouse,firy,firy.com,FIRY
+greenhouse,five9,five9.com,Five9
+greenhouse,globalhealthcareexchangeinc,ghx.com,GHX
+greenhouse,innophaseiot,innophaseiot.com,InnoPhase IoT
+greenhouse,ivalua,ivalua.com,Ivalua
+greenhouse,jazzx-ai,jazzx.ai,JazzX AI
+greenhouse,legion,legion.co,Legion
+greenhouse,metropolis,metropolis.io,Metropolis
+greenhouse,mitratech,mitratech.com,Mitratech
+greenhouse,modulrfinance,modulrfinance.com,Modulr
+greenhouse,netbrain,netbraintech.com,NetBrain
+greenhouse,netradyne,netradyne.com,Netradyne
+greenhouse,neweratech,neweratech.com,New Era Technology
+greenhouse,nexla,nexla.com,Nexla
+greenhouse,nice,nice.com,NICE
+greenhouse,oportun,oportun.com,Oportun
+greenhouse,particle41llc,particle41.com,Particle41
+greenhouse,pay2dc,paypay.ne.jp,PayPay India
+greenhouse,phdata,phdata.io,phData
+greenhouse,picoquantitativetrading,pico.net,Pico
+greenhouse,plume,plume.com,Plume
+greenhouse,point72,point72.com,Point72
+greenhouse,preciselyinternationaljobs,precisely.com,Precisely
+greenhouse,pubmatic,pubmatic.com,PubMatic
+greenhouse,rhythmx-ai,rhythmx.ai,RhythmX AI
+greenhouse,roboyo,roboyo.global,Roboyo
+greenhouse,sambanovasystems,sambanova.ai,SambaNova Systems
+greenhouse,saucelabs,saucelabs.com,Sauce Labs
+greenhouse,schrdinger,schrodinger.com,Schrödinger
+greenhouse,sentinellabs,sentinelone.com,SentinelOne
+greenhouse,sezzle,sezzle.com,Sezzle
+greenhouse,showpad,showpad.com,Showpad
+greenhouse,skildai-careers,skild.ai,Skild AI
+greenhouse,skillzinc,skillz.com,Skillz
+greenhouse,spacexglobal,spacex.com,SpaceX
+greenhouse,spauldingridge,spauldingridge.com,Spaulding Ridge
+greenhouse,starrez,starrez.com,StarRez
+greenhouse,startree,startree.ai,StarTree
+greenhouse,stockx,stockx.com,StockX
+greenhouse,suki,suki.ai,Suki
+greenhouse,syndigo,syndigo.com,Syndigo
+greenhouse,techgrovebybanyansoftware,banyansoftware.com,Banyan Software
+greenhouse,thoropass,thoropass.com,Thoropass
+greenhouse,tide,tide.co,Tide
+greenhouse,tracelinkinc,tracelink.com,TraceLink
+greenhouse,trivelta,trivelta.com,Trivelta
+greenhouse,valtech,valtech.com,Valtech
+greenhouse,vectranetworks,vectra.ai,Vectra AI
+greenhouse,veramed,veramed.co.uk,Veramed
+greenhouse,woolpert,woolpert.com,Woolpert
+greenhouse,workatbackbase,backbase.com,Backbase
+greenhouse,xometry,xometry.com,Xometry
+keka,accops,accops.com,Accops
+keka,airpay,airpay.co.in,Airpay
+keka,aubergine,aubergine.co,Aubergine Solutions
+keka,bigohtech,bigohtech.com,Big Oh Tech
+keka,bilvantis,bilvantis.io,Bilvantis Technologies
+keka,blackfigtech,blackfigtech.com,Blackfig Technologies
+keka,blisswebsolution,blisswebsolution.com,Bliss Web Solution
+keka,blitznow,blitznow.in,Blitz
+keka,calibraint,calibraint.com,Calibraint
+keka,ceremorphictechnologies,ceremorphic.com,Ceremorphic
+keka,cloudenergysoftware,cloudenergysoftware.com,Cloud Energy Software
+keka,comprinno,comprinno.net,Comprinno
+keka,conscendo,conscendo.io,Conscendo Technologies
+keka,convegenius,convegenius.in,ConveGenius
+keka,convin,convin.ai,Convin
+keka,cubet,cubettech.com,Cubet
+keka,falcon,falconfs.com,Falcon
+keka,flairlabs,flairlabs.com,Flair Labs
+keka,furlenco,furlenco.com,Furlenco
+keka,inito,inito.com,Inito
+keka,kickdrum,kickdrum.com,Kickdrum
+keka,matrixcomsec,matrixcomsec.com,Matrix Comsec
+keka,motadata,motadata.com,Motadata
+keka,paxcom,paxcom.ai,Paxcom
+keka,reelo,reelo.io,Reelo
+keka,relanto,relanto.ai,Relanto
+keka,rtscorp,rtscorp.com,Revenue Technology Services
+keka,rubick,rubick.ai,Rubick.ai
+keka,skanai,skan.ai,Skan AI
+keka,supplychainhub,supplychainhub.com,SupplyChainHub
+keka,tradelab,tradelab.in,Tradelab
+keka,tripjack,tripjack.com,TripJack
+keka,vinove,vinove.com,Vinove
+keka,zypp,zypp.app,Zypp Electric
+lever,aeva,aeva.com,Aeva
+lever,Allata,allata.com,Allata
+lever,ampd-energy,ampd.energy,Ampd Energy
+lever,balbix,balbix.com,Balbix
+lever,beghouconsulting,beghouconsulting.com,Beghou Consulting
+lever,BlueMatrix,bluematrix.com,BlueMatrix
+lever,brightedge,brightedge.com,BrightEdge
+lever,cscgeneration-2,cscgeneration.com,CSC Generation
+lever,cyderes,cyderes.com,Cyderes
+lever,endpointclinical,endpointclinical.com,Endpoint Clinical
+lever,entrata,entrata.com,Entrata
+lever,floqast,floqast.com,FloQast
+lever,keyloop,keyloop.com,Keyloop
+lever,mactores,mactores.com,Mactores
+lever,neuron7,neuron7.ai,Neuron7.ai
+lever,Onehouse,onehouse.ai,Onehouse
+lever,onit,onit.com,Onit
+lever,parallelwireless,parallelwireless.com,Parallel Wireless
+lever,portcast,portcast.io,Portcast
+lever,protolabs,protolabs.com,Protolabs
+lever,resilinc,resilinc.ai,Resilinc
+lever,Sprinto,sprinto.com,Sprinto
+lever,termgrid,termgrid.com,TermGrid
+lever,ttecdigital,ttecdigital.com,TTEC Digital
+lever,valgenesis,valgenesis.com,ValGenesis
+lever,veeva,veeva.com,Veeva Systems
+lever,vendavo,vendavo.com,Vendavo
+lever,wmg,wmg.com,Warner Music Group
