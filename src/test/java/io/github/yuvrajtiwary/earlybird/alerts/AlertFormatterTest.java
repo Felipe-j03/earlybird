@@ -161,4 +161,20 @@ class AlertFormatterTest {
             assertThat(m.length()).isLessThanOrEqualTo(4096);
         });
     }
+
+    /** Issue #89: a day with nothing in the digest still gets a short note, so it doesn't look like a broken bot. */
+    @Test
+    void aQuietDaySaysWhatWasCheckedAndWhatReachedTheUser() {
+        var formatter = new AlertFormatter("");
+
+        assertThat(formatter.quietDay(0, 1230)).isEqualTo("""
+                <b>Your evening digest</b>
+                A quiet day: I checked 1,230 new postings, and none came close to your threshold. I'll keep watching.
+
+                <i>Change your threshold with /prefs</i>""");
+        assertThat(formatter.quietDay(0, 1)).contains("I checked 1 new posting,");
+        assertThat(formatter.quietDay(1, 300)).contains(
+                "Nothing more today: 1 job reached you as an alert, and none of the other new postings came close");
+        assertThat(formatter.quietDay(3, 300)).contains("3 jobs reached you as alerts,");
+    }
 }

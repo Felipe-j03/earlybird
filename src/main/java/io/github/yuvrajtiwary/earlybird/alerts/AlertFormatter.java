@@ -139,6 +139,24 @@ public class AlertFormatter {
         return text.append("\n<i>Change your threshold with /prefs</i>").toString();
     }
 
+    /**
+     * The 20:00 note for a day with nothing in the digest (issue #89), so a quiet day doesn't look like a broken bot.
+     * <pre>
+     * Your evening digest
+     * A quiet day: I checked 1,230 new postings, and none came close to your threshold. I'll keep watching.
+     * </pre>
+     */
+    public String quietDay(int alertsToday, int newPostings) {
+        String day = alertsToday == 0
+                ? String.format(Locale.ENGLISH, "A quiet day: I checked %,d new %s, and none came close to your "
+                        + "threshold.", newPostings, newPostings == 1 ? "posting" : "postings")
+                : String.format(Locale.ENGLISH, "Nothing more today: %d %s reached you as %s, and none of the other "
+                        + "new postings came close to your threshold.", alertsToday, alertsToday == 1 ? "job" : "jobs",
+                        alertsToday == 1 ? "an alert" : "alerts");
+        return "<b>Your evening digest</b>\n" + day + " I'll keep watching.\n\n"
+                + "<i>Change your threshold with /prefs</i>";
+    }
+
     static String place(Delivery d) {
         return place(d.cities(), d.locationRaw(), d.workMode());
     }

@@ -3,6 +3,7 @@ package io.github.yuvrajtiwary.earlybird.alerts;
 import io.github.yuvrajtiwary.earlybird.common.RateLimiter;
 import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository;
 import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository.DigestItem;
+import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository.EveningRecipient;
 import io.github.yuvrajtiwary.earlybird.persistence.User;
 import io.github.yuvrajtiwary.earlybird.persistence.UserRepository;
 import io.github.yuvrajtiwary.earlybird.telegram.api.TelegramApi;
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The 20:00 IST digest (spec 3.10): for each user, one message with up to 10 digest alerts from the last 24
  * hours, best first. Those are marked sent; the rest (beyond 10, or older) are skipped so they don't pile up.
+ * Everyone else who is set up gets a short quiet-day note instead (issue #89).
  */
 public class DigestService {
 
@@ -52,29 +54,53 @@ public class DigestService {
         Instant since = clock.instant().minus(Duration.ofHours(24));
         Map<Long, List<DigestItem>> byUser = alerts.digestQueue(since).stream()
                 .collect(Collectors.groupingBy(DigestItem::userId, LinkedHashMap::new, Collectors.toList()));
+        // Worked out before any digest is sent, so nobody gets both a digest and the quiet-day note.
+        List<EveningRecipient> quiet = alerts.eveningRecipients(since).stream()
+                .filter(r -> !byUser.containsKey(r.userId()))
+                .toList();
         int sent = 0;
         for (List<DigestItem> items : byUser.values()) {
             List<DigestItem> top = items.subList(0, Math.min(MAX_ITEMS, items.size()));
             List<UUID> rest = items.subList(top.size(), items.size()).stream().map(DigestItem::alertId).toList();
-            long chatId = top.getFirst().chatId();
-            try {
-                perChat.acquire("chat:" + chatId, Notifier.PER_CHAT);
-                telegram.sendMessage(chatId, formatter.digest(top), null, cardUrl);
+            if (send(top.getFirst().userId(), top.getFirst().chatId(), formatter.digest(top), "Digest")) {
                 alerts.markSentMany(top.stream().map(DigestItem::alertId).toList(), clock.instant());
                 alerts.markSkippedMany(rest);
                 sent++;
-            } catch (TelegramException e) {
-                if (e.blockedByUser()) {
-                    users.updateStatus(top.getFirst().userId(), User.Status.BLOCKED);
-                }
-                log.warn("Digest for user {} failed: {}", top.getFirst().userId(), e.getMessage());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+            }
+            if (Thread.currentThread().isInterrupted()) {
                 break;
             }
         }
+        int notes = 0;
+        for (EveningRecipient r : quiet) {
+            if (Thread.currentThread().isInterrupted()) {
+                break;
+            }
+            if (send(r.userId(), r.chatId(), formatter.quietDay(r.alertsToday(), r.newPostings()), "Quiet-day note")) {
+                notes++;
+            }
+        }
         int dropped = alerts.skipUnsentDigests(since);
-        log.info("Digest: sent to {} users, {} stale digest alerts dropped", sent, dropped);
+        log.info("Digest: sent to {} users, quiet-day note to {}, {} stale digest alerts dropped", sent, notes,
+                dropped);
         return sent;
+    }
+
+    /** One evening message under the digest card; false if it couldn't be sent. */
+    private boolean send(long userId, long chatId, String html, String what) {
+        try {
+            perChat.acquire("chat:" + chatId, Notifier.PER_CHAT);
+            telegram.sendMessage(chatId, html, null, cardUrl);
+            return true;
+        } catch (TelegramException e) {
+            if (e.blockedByUser()) {
+                users.updateStatus(userId, User.Status.BLOCKED);
+            }
+            log.warn("{} for user {} failed: {}", what, userId, e.getMessage());
+            return false;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 }
