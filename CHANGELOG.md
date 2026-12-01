@@ -44,6 +44,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   exact job, with its title, company and skills filled in. The live feed also filters by seniority (junior,
   mid-level, senior, staff and above), and the home page has shortcuts into it, such as fresher jobs in India,
   internships, AI & ML and senior roles ([#98](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/98)).
+- Each match in `/jobs` has a **Mock interview ↗** link too, like the alert button
+  ([#102](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/102)).
 
 ### Changed
 - Boards that post fresher, junior and intern tech jobs are checked first, and only tech jobs make a board busy,

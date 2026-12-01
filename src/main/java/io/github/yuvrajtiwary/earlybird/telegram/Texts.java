@@ -3,6 +3,7 @@ package io.github.yuvrajtiwary.earlybird.telegram;
 import static io.github.yuvrajtiwary.earlybird.common.Html.escape;
 
 import io.github.yuvrajtiwary.earlybird.alerts.AlertFormatter;
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.matching.RecentMatches;
 import io.github.yuvrajtiwary.earlybird.persistence.AlertRepository.UserStats;
 import io.github.yuvrajtiwary.earlybird.persistence.Profile;
@@ -275,6 +276,14 @@ final class Texts {
 
     /** /jobs (issue #14): the user's best open matches, each title linking straight to the posting. */
     static String jobs(List<RecentMatches.OpenMatch> matches, Instant now) {
+        return jobs(matches, now, new PrepLink(null));
+    }
+
+    /**
+     * /jobs with a prep link (issue #102): each match ends its score line with a Mock interview link, the same one
+     * the alert's button opens. A blank template leaves it out.
+     */
+    static String jobs(List<RecentMatches.OpenMatch> matches, Instant now, PrepLink prepLink) {
         if (matches.isEmpty()) {
             return "<b>Your best open matches</b>\n"
                     + "Nothing open matches your profile right now. Adding cities or roles in /prefs widens the search.\n\n"
@@ -290,6 +299,10 @@ final class Texts {
                     .append(m.score()).append("% match");
             if (m.postedAt() != null) {
                 text.append(" · posted ").append(AlertFormatter.ago(m.postedAt(), now));
+            }
+            String practice = prepLink.forJob(m.title(), m.company(), List.of());
+            if (practice != null) {
+                text.append(" · <a href=\"").append(escape(practice)).append("\">Mock interview ↗</a>");
             }
             text.append('\n');
         }

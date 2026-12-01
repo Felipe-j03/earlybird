@@ -1,6 +1,7 @@
 package io.github.yuvrajtiwary.earlybird.telegram;
 
 import io.github.yuvrajtiwary.earlybird.common.Base62;
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.common.RateLimiter;
 import io.github.yuvrajtiwary.earlybird.common.RateLimiter.Bandwidth;
 import io.github.yuvrajtiwary.earlybird.persistence.Alert;
@@ -52,11 +53,14 @@ class Bot {
     private final Clock clock;
     private final Long adminChatId;
     private final Cards cards;
+    /** The Mock interview link on each /jobs match (issue #102), the same as the alert button's. */
+    private final PrepLink prepLink;
 
     Bot(TelegramApi api, UserRepository users, AlertRepository alerts, SessionStore sessions, ProfileService profiles,
             ProfileFlows flows, ResumeUpload resume, AdminCommands admin, RateLimiter rateLimiter, Clock clock,
-            Long adminChatId, Cards cards) {
+            Long adminChatId, Cards cards, PrepLink prepLink) {
         this.api = api;
+        this.prepLink = prepLink;
         this.cards = cards;
         this.users = users;
         this.alerts = alerts;
@@ -128,7 +132,7 @@ class Bot {
             case "prefs" -> ifOnboarded(onboarded, chatId, () -> flows.showPrefs(user, chatId));
             case "skills" -> ifOnboarded(onboarded, chatId, () -> skills(user, chatId, command.args()));
             case "jobs" -> ifOnboarded(onboarded, chatId, () ->
-                    api.sendMessage(chatId, Texts.jobs(flows.openMatches(user, JOBS_SHOWN), clock.instant()), null,
+                    api.sendMessage(chatId, Texts.jobs(flows.openMatches(user, JOBS_SHOWN), clock.instant(), prepLink), null,
                             cards.url(Card.JOBS)));
             case "upload" -> ifOnboarded(onboarded, chatId, () -> resume.prompt(user, chatId));
             case "pause" -> ifOnboarded(onboarded, chatId, () -> {

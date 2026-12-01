@@ -1,5 +1,6 @@
 package io.github.yuvrajtiwary.earlybird.telegram;
 
+import io.github.yuvrajtiwary.earlybird.common.PrepLink;
 import io.github.yuvrajtiwary.earlybird.common.RateLimiter;
 import io.github.yuvrajtiwary.earlybird.common.redis.RedisConfig;
 import io.github.yuvrajtiwary.earlybird.common.redis.RedisGuard;
@@ -89,7 +90,7 @@ class TelegramConfig {
                 ProfileService profiles, ProfileFlows flows, ResumeUpload resume, AdminCommands admin,
                 RateLimiter rateLimiter, Clock clock, EarlyBirdProperties properties, Cards cards) {
             return new Bot(api, users, alerts, sessions, profiles, flows, resume, admin, rateLimiter, clock,
-                    properties.telegram().adminChatId(), cards);
+                    properties.telegram().adminChatId(), cards, new PrepLink(properties.alerts().prepLinkTemplate()));
         }
 
         @Bean(destroyMethod = "close")
