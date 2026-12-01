@@ -314,7 +314,7 @@ Rules:
   - A company without a card gets an alert with no preview. Every other message keeps link previews off.
 - *Changed on 2026-11-27 and 2026-11-29 (issue #10): after user feedback, the alert, the digest and all bot messages were redesigned to be easier to scan, and alerts gained the company's logo card. The earlier layout was five dense lines with emoji and comma lists.*
 - *Added on 2026-11-29 (issue #20): the bot's main screens (welcome, each setup step, all set, skills, preferences, /jobs, /stats, /help and the digest) open with a header card in the logo cards' style, shown as a large link preview above the text. An answered setup step loses its card when it shrinks to its summary line.*
-- **Buttons:** one row with **Apply ↗** (the posting URL), **👍** and **👎**. If `PREP_LINK_TEMPLATE` is set, **Apply ↗** and **Prep ↗** (the template filled in, URL-encoded) take the first row, and 👍 / 👎 the second.
+- **Buttons:** one row with **Apply ↗** (the posting URL), **👍** and **👎**. If `PREP_LINK_TEMPLATE` is set, **Apply ↗** and **Prep ↗** (the template filled in, URL-encoded) take the first row, and 👍 / 👎 the second. *Changed on 2026-12-01 (issue #96): the button reads **Mock interview ↗**, and `PREP_LINK_TEMPLATE` defaults to Fledgling's new-interview page (`/dashboard/new?type=technical&role={title}&company={company}&skills={skills}`), so every alert offers a mock interview for that role. Setting it to empty still hides the button. Fledgling is also mentioned once when alerts go on, at the end of /help and in the bot's description.*
   - Callback data must fit in 64 bytes, for example `fb:r:{alertId in base62}`.
 - **Feedback:** stored on the alert and shown on `/stats` as "alert relevance."
 - **Digest:** at 20:00 IST, one message per user with up to 10 digest alerts from the last 24 hours (title, company, score, link), then mark them sent. *Added on 2026-12-01 (issue #89): everyone active and set up who has no digest alerts gets a short note instead: how many new postings were checked in those 24 hours, and how many instant alerts reached them. The recipients are worked out before any digest goes out, so nobody gets both. On 2026-11-30 the only user had nothing in the digest band, so the 20:00 run sent nothing, which looked like a fault.*
@@ -435,7 +435,7 @@ Settings:
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MAX_CALLS_PER_DAY` | `400` | Key from EarlyBird's own Google Cloud project |
 | `SCHEDULER_MODE` | `external` / `internal` | |
 | `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY` | | |
-| `PREP_LINK_TEMPLATE` | `https://<ai-mock-interview>/dashboard?role={title}&company={company}&skills={skills}` | Optional; the button is hidden if empty |
+| `PREP_LINK_TEMPLATE` | `https://ai-mock-interview-dev2.vercel.app/dashboard/new?type=technical&role={title}&company={company}&skills={skills}` (the default, issue #96) | Optional; empty hides the Mock interview button |
 | `ALERT_DEFAULT_MIN_SCORE`, `ALERT_DEFAULT_DAILY_CAP` | `55`, `10` | |
 | `TELEGRAM_GLOBAL_RATE_PER_SEC` | `25` | |
 | `ADAPTIVE_SCHEDULING` | `true` | *Default changed from `false` on 2026-11-29 (issue #18)* |
