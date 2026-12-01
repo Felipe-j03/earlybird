@@ -369,28 +369,79 @@ class RepositoriesIT {
         assertThat(found).containsAll(india).doesNotContainAnyElementsOf(elsewhere);
     }
 
-    /** Issue #18: a board is hot only with a live India or remote job first seen in the window. */
+    /**
+     * Issue #18: a board is hot only with a live India or remote job first seen in the window. Issue #100: a tech
+     * job, or one not tagged yet; a sales job doesn't count.
+     */
     @Test
-    void aBoardIsHotOnlyWithALiveIndiaOrRemoteJobFromTheWindow() {
+    void aBoardIsHotOnlyWithALiveIndiaOrRemoteTechJobFromTheWindow() {
         Instant now = Instant.now();
         Board live = newBoard();
         Board baselineOnly = newBoard();
         Board abroad = newBoard();
         Board old = newBoard();
         Board empty = newBoard();
-        posting(live, "Bengaluru, India", now.minus(Duration.ofDays(1)), false);
+        Board sales = newBoard();
+        Board backend = newBoard();
+        posting(live, "Bengaluru, India", now.minus(Duration.ofDays(1)), false); // not tagged yet
         posting(baselineOnly, "Pune, India", now, true);
         posting(abroad, "Austin, TX", now, false);
         posting(old, "Remote", now.minus(Duration.ofDays(8)), false);
+        tags.upsert(tagged(posting(sales, "Mumbai, India", now, false), RoleCategory.OTHER, Seniority.MID, false));
+        tags.upsert(tagged(posting(backend, "Pune, India", now, false), RoleCategory.BACKEND, Seniority.SENIOR, false));
 
-        Map<Long, Boolean> hot = boards.heat(now.minus(Duration.ofDays(7)), "(india|pune|bengaluru|remote)").stream()
-                .collect(Collectors.toMap(BoardRepository.Heat::id, BoardRepository.Heat::hot));
+        Map<Long, BoardRepository.Heat> heat = heat(now);
 
-        assertThat(hot).containsEntry(live.id(), true)
-                .containsEntry(baselineOnly.id(), false)
-                .containsEntry(abroad.id(), false)
-                .containsEntry(old.id(), false)
-                .containsEntry(empty.id(), false);
+        assertThat(heat.get(live.id()).hot()).isTrue();
+        assertThat(heat.get(backend.id()).hot()).isTrue();
+        assertThat(heat.get(sales.id()).hot()).isFalse();
+        assertThat(List.of(baselineOnly, abroad, old, empty)).allSatisfy(b -> assertThat(heat.get(b.id()).hot()).isFalse());
+        assertThat(heat.values()).noneMatch(h -> List.of(live.id(), backend.id(), sales.id(), baselineOnly.id(),
+                abroad.id(), old.id(), empty.id()).contains(h.id()) && h.fresher());
+    }
+
+    /**
+     * Issue #100: a fresher board has a fresher-friendly, junior, new-grad or intern tech job in India or remote,
+     * open now (even from the first check) or first seen in the last 30 days.
+     */
+    @Test
+    void aBoardIsAFresherBoardWithAnOpenOrRecentEntryLevelTechJob() {
+        Instant now = Instant.now();
+        Board openBaseline = newBoard();
+        Board recentClosed = newBoard();
+        Board oldClosed = newBoard();
+        Board seniorOnly = newBoard();
+        Board juniorSales = newBoard();
+        Board juniorAbroad = newBoard();
+        tags.upsert(tagged(posting(openBaseline, "Bengaluru, India", now.minus(Duration.ofDays(60)), true),
+                RoleCategory.BACKEND, Seniority.UNKNOWN, true));
+        Posting recent = posting(recentClosed, "Remote - India", now.minus(Duration.ofDays(10)), false);
+        tags.upsert(tagged(recent, RoleCategory.FRONTEND, Seniority.NEW_GRAD, false));
+        Posting stale = posting(oldClosed, "Pune, India", now.minus(Duration.ofDays(40)), false);
+        tags.upsert(tagged(stale, RoleCategory.FRONTEND, Seniority.JUNIOR, false));
+        jdbc.sql("update postings set closed_at = now() where id in (:ids)")
+                .param("ids", List.of(recent.id(), stale.id())).update();
+        tags.upsert(tagged(posting(seniorOnly, "Pune, India", now, false), RoleCategory.BACKEND, Seniority.SENIOR, false));
+        tags.upsert(tagged(posting(juniorSales, "Pune, India", now, false), RoleCategory.OTHER, Seniority.JUNIOR, true));
+        tags.upsert(tagged(posting(juniorAbroad, "Austin, TX", now, false), RoleCategory.BACKEND, Seniority.JUNIOR, true));
+
+        Map<Long, BoardRepository.Heat> heat = heat(now);
+
+        assertThat(heat.get(openBaseline.id()).fresher()).isTrue();
+        assertThat(heat.get(recentClosed.id()).fresher()).isTrue();
+        assertThat(List.of(oldClosed, seniorOnly, juniorSales, juniorAbroad))
+                .allSatisfy(b -> assertThat(heat.get(b.id()).fresher()).as(b.token()).isFalse());
+    }
+
+    private Map<Long, BoardRepository.Heat> heat(Instant now) {
+        return boards.heat(now.minus(Duration.ofDays(7)), now.minus(Duration.ofDays(30)), "(india|pune|bengaluru|remote)")
+                .stream().collect(Collectors.toMap(BoardRepository.Heat::id, h -> h));
+    }
+
+    private PostingTags tagged(Posting posting, RoleCategory role, Seniority seniority, boolean fresherFriendly) {
+        return new PostingTags(posting.id(), role, seniority, null, null, fresherFriendly, EmploymentType.FULL_TIME,
+                WorkMode.HYBRID, RemoteScope.UNKNOWN, List.of(), List.of("IN"), List.of("Java"), "A role.",
+                Tagger.FALLBACK, null, NOW);
     }
 
     /** Issue #18: a board that just turned hot is checked sooner; a failing one keeps its backoff. */

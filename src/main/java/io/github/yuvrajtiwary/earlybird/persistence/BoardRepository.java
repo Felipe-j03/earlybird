@@ -117,27 +117,60 @@ public class BoardRepository {
                 .list();
     }
 
-    /** An enabled board, and whether it's hot: see {@link #heat}. */
-    public record Heat(long id, Source source, int checkIntervalS, boolean hot) {}
+    /**
+     * An enabled board, and how keen we are to check it: see {@link #heat}.
+     *
+     * @param hot     a new tech job in India or remote in the hot window
+     * @param fresher a fresher-friendly, junior, new-grad or intern tech job in India or remote, open now or first
+     *                seen in the fresher window (issue #100)
+     */
+    public record Heat(long id, Source source, int checkIntervalS, boolean hot, boolean fresher) {
+
+        /** A board with no fresher jobs. */
+        public Heat(long id, Source source, int checkIntervalS, boolean hot) {
+            this(id, source, checkIntervalS, hot, false);
+        }
+    }
 
     /**
-     * Every enabled board, marked hot if it has a live (non-baseline) posting first seen since {@code hotSince}
-     * whose location matches {@code hotLocation}, a Postgres regex matched case-insensitively (issue #18).
+     * Every enabled board with its heat. Locations match {@code location}, a Postgres regex matched
+     * case-insensitively. Only tech jobs count: tagged with a tech role, or not tagged yet (tagging takes a minute
+     * or two), never {@code other}.
+     * <ul>
+     *   <li><b>Hot</b> (issue #18): a live (non-baseline) posting first seen since {@code hotSince}.</li>
+     *   <li><b>Fresher</b> (issue #100): a tagged posting that is fresher-friendly, an internship, or junior, new
+     *       grad or intern level, and either still open (a caught-up baseline job counts) or a live one first seen
+     *       since {@code fresherSince}.</li>
+     * </ul>
      */
-    public List<Heat> heat(Instant hotSince, String hotLocation) {
+    public List<Heat> heat(Instant hotSince, Instant fresherSince, String location) {
         return jdbc.sql("""
-                        select b.id, b.source, b.check_interval_s, h.board_id is not null as hot
+                        select b.id, b.source, b.check_interval_s,
+                               h.board_id is not null as hot, f.board_id is not null as fresher
                         from boards b
-                        left join (select distinct board_id from postings
-                                   where not baseline and first_seen_at >= :since and location_raw ~* :location) h
+                        left join (select distinct p.board_id from postings p
+                                   left join posting_tags t on t.posting_id = p.id
+                                   where not p.baseline and p.first_seen_at >= :hotSince
+                                     and p.location_raw ~* :location
+                                     and (t.role_category is null or t.role_category <> 'other')) h
                                on h.board_id = b.id
+                        left join (select distinct p.board_id from postings p
+                                   join posting_tags t on t.posting_id = p.id
+                                   where t.role_category <> 'other'
+                                     and (t.fresher_friendly or t.employment_type = 'internship'
+                                          or t.seniority in ('intern', 'new_grad', 'junior'))
+                                     and (p.closed_at is null
+                                          or (not p.baseline and p.first_seen_at >= :fresherSince))
+                                     and p.location_raw ~* :location) f
+                               on f.board_id = b.id
                         where b.enabled
                         order by b.id
                         """)
-                .param("since", Sql.ts(hotSince))
-                .param("location", hotLocation)
+                .param("hotSince", Sql.ts(hotSince))
+                .param("fresherSince", Sql.ts(fresherSince))
+                .param("location", location)
                 .query((rs, row) -> new Heat(rs.getLong("id"), Sql.enumOf(Source.class, rs.getString("source")),
-                        rs.getInt("check_interval_s"), rs.getBoolean("hot")))
+                        rs.getInt("check_interval_s"), rs.getBoolean("hot"), rs.getBoolean("fresher")))
                 .list();
     }
 
