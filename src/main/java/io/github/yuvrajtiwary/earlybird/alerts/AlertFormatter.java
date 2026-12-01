@@ -100,7 +100,10 @@ public class AlertFormatter {
         return domain == null || !logoDomains.contains(domain) ? null : logoBaseUrl + domain + ".png?v=" + LOGO_VERSION;
     }
 
-    /** One row: Apply ↗, 👍, 👎. With a prep link configured, Apply and Prep get their own row above the feedback. */
+    /**
+     * One row: Apply ↗, 👍, 👎. With a prep link (by default Fledgling, EarlyBird's mock-interview sibling, issue
+     * #96), Apply and Mock interview get their own row above the feedback.
+     */
     public InlineKeyboardMarkup keyboard(Delivery d) {
         String id = Base62.encode(d.alert().id());
         InlineKeyboardButton apply = InlineKeyboardButton.link("Apply ↗", d.url());
@@ -110,7 +113,7 @@ public class AlertFormatter {
             return new InlineKeyboardMarkup(List.of(List.of(apply, relevant, notRelevant)));
         }
         List<String> skills = d.jobSkills().size() > 6 ? d.jobSkills().subList(0, 6) : d.jobSkills();
-        InlineKeyboardButton prep = InlineKeyboardButton.link("Prep ↗", prepLinkTemplate
+        InlineKeyboardButton prep = InlineKeyboardButton.link("Mock interview ↗", prepLinkTemplate
                 .replace("{title}", encode(d.title()))
                 .replace("{company}", encode(d.company()))
                 .replace("{skills}", encode(String.join(",", skills))));

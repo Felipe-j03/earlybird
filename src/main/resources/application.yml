@@ -132,4 +132,6 @@ earlybird:
   alerts:
     default-min-score: ${ALERT_DEFAULT_MIN_SCORE:55}
     default-daily-cap: ${ALERT_DEFAULT_DAILY_CAP:10}
-    prep-link-template: ${PREP_LINK_TEMPLATE:}
+    # The Mock interview button on alerts (issue #96): Fledgling's new-interview page, with the job's title, company
+    # and skills. Set PREP_LINK_TEMPLATE to empty to hide the button.
+    prep-link-template: ${PREP_LINK_TEMPLATE:https://ai-mock-interview-dev2.vercel.app/dashboard/new?type=technical&role={title}&company={company}&skills={skills}}

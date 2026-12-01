@@ -28,7 +28,7 @@ class BotProfileTest {
         assertThat(Texts.botDescription())
                 .hasSizeLessThanOrEqualTo(BotProfile.MAX_DESCRIPTION)
                 .doesNotContain("<", "  ") // no HTML, and the text block's line joins leave no double spaces
-                .contains("hundreds of tech companies", "8 PM digest", "Tap Start");
+                .contains("hundreds of tech companies", "8 PM digest", "Fledgling", "Tap Start");
     }
 
     @Test

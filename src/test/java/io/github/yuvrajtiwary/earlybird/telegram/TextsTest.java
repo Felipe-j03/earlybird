@@ -37,6 +37,7 @@ class TextsTest {
     @Test
     void noSkillsYetSuggestsUploadingAResume() {
         assertThat(Texts.alertsOn(profile(List.of()))).contains("/upload");
+        assertThat(Texts.alertsOn(profile(List.of()))).containsOnlyOnce("Fledgling");
     }
 
     @Test
@@ -100,6 +101,9 @@ class TextsTest {
     void jobsWithNothingOpenSuggestsWideningTheSearch() {
         assertThat(Texts.jobs(List.of(), NOW)).contains("Nothing open matches", "/prefs");
         assertThat(Texts.help()).contains("/jobs");
+        // Issue #96: Fledgling, the mock-interview sibling, is mentioned once in /help and once when alerts go on.
+        assertThat(Texts.help()).contains("<a href=\"" + Texts.FLEDGLING + "\">Fledgling</a>")
+                .doesNotEndWith("\n");
         assertThat(Commands.MENU).extracting(c -> c.command()).contains("jobs");
     }
 

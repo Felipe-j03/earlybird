@@ -106,12 +106,12 @@ class AlertFormatterTest {
     }
 
     @Test
-    void withAPrepLinkApplyAndPrepGetTheirOwnRow() {
+    void withAPrepLinkApplyAndMockInterviewGetTheirOwnRow() {
         var keyboard = new AlertFormatter("https://prep.example.com/dashboard?role={title}&company={company}&skills={skills}")
                 .keyboard(delivery("Backend Engineer I", List.of(), "onsite", null, null, List.of(), List.of()));
 
         List<InlineKeyboardButton> links = keyboard.inlineKeyboard().get(0);
-        assertThat(links).extracting(InlineKeyboardButton::text).containsExactly("Apply ↗", "Prep ↗");
+        assertThat(links).extracting(InlineKeyboardButton::text).containsExactly("Apply ↗", "Mock interview ↗");
         assertThat(links.get(1).url()).isEqualTo("https://prep.example.com/dashboard?role=Backend+Engineer+I"
                 + "&company=ExampleCo&skills=Java%2CSpring+Boot%2CPostgreSQL%2CKafka%2CDocker");
         List<InlineKeyboardButton> feedback = keyboard.inlineKeyboard().get(1);
