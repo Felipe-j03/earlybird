@@ -27,6 +27,9 @@ final class Texts {
     static final String CONSENT = "<i>Your resume text, with email, phone and links removed, is sent to Google's "
             + "Gemini API to extract your skills. The file isn't stored. /delete erases everything.</i>";
 
+    /** Fledgling, EarlyBird's sibling for AI mock interviews (issue #96). */
+    static final String FLEDGLING = "https://ai-mock-interview-dev2.vercel.app/";
+
     static final int STEPS = 5;
     /** A profile card shows this many skills, then "+N more", so a 40-skill resume doesn't swamp it. */
     static final int SKILLS_IN_CARD = 10;
@@ -50,9 +53,10 @@ final class Texts {
                 • Matched to your roles, cities, experience and skills
                 • Your match score, and the skills you're missing
                 • Strong matches at once, the rest in an 8 PM digest
-                • Reads skills from your resume, never keeps the file
+                • Reads your resume's skills, never keeps the file
+                • Practice the interview free on Fledgling
 
-                Free, and you can erase everything about you at any time.
+                Free, and you can erase everything at any time.
                 Tap Start: setup takes about a minute.""";
     }
 
@@ -133,6 +137,9 @@ final class Texts {
         } else if (openMatches == 0) {
             text.append("\nNothing open matches you right now, so the first one will be brand new.");
         }
+        // Fledgling (issue #96): said once, here and in /help, where it helps; never on every alert's text.
+        text.append("\n\nWhen an interview comes up, practice it free on <a href=\"" + FLEDGLING
+                + "\">Fledgling</a>, EarlyBird's sibling for AI mock interviews.");
         return text.append("\n<i>/jobs best matches · /prefs change anything · /help all commands</i>").toString();
     }
 
@@ -300,7 +307,10 @@ final class Texts {
                 /unpause – start them again
                 /stats – your last 7 days
                 /delete – erase everything about you
-                /cancel – stop what you're doing""";
+                /cancel – stop what you're doing
+
+                <i>Interview coming up? Practice it free on <a href="%s">Fledgling</a>, EarlyBird's sibling.</i>\
+                """.formatted(FLEDGLING);
     }
 
     // ------------------------------------------------------------------------------------ account

@@ -37,6 +37,9 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
 - The website weaves in Fledgling, EarlyBird's sibling for mock interviews: a menu link, a step and a section on the
   home page, and a line on the live feed. It also has a "Browse live jobs" button under "Open in Telegram", and a
   "Back to home" link on every inner page ([#93](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/93)).
+- Every alert has a **Mock interview ↗** button that opens Fledgling, EarlyBird's sibling, to practice an interview
+  for that role. The bot mentions Fledgling once when alerts go on and at the end of /help
+  ([#96](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/96)).
 
 ### Changed
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
