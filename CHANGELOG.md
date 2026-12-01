@@ -46,6 +46,9 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   internships, AI & ML and senior roles ([#98](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/98)).
 - Each match in `/jobs` has a **Mock interview ↗** link too, like the alert button
   ([#102](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/102)).
+- 140 more companies that post software, data and AI/ML roles in India or remotely, with 3,283 open India or
+  remote jobs between them when added. That's 482 seed companies, and over 760 boards with discovery's
+  ([#100](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/100)).
 
 ### Changed
 - Boards that post fresher, junior and intern tech jobs are checked first, and only tech jobs make a board busy,
