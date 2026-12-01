@@ -120,34 +120,51 @@ class CheckPlannerTest {
     }
 
     /**
-     * Issue #100, production on 2026-12-01: 31 boards with fresher tech jobs, 65 more hot for tech jobs, and 527
-     * quiet. Fresher and hot boards are checked every 3 minutes and quiet ones fill the rest of the budget.
+     * Issue #100, production's heat on 2026-12-01 under the new rules: 117 fresher boards (73 on Greenhouse, Ashby
+     * and Lever, 44 on Keka), 63 more hot for tech jobs (17 on Keka), and 443 quiet (153 on Keka). Before, 194
+     * boards were hot, half of them for non-tech jobs, and quiet boards waited 27 minutes.
      */
     @Test
     void fresherBoardsComeFirstAndEverythingFitsTheBudget() {
-        addFresher(GREENHOUSE, 20, true);
-        addFresher(ASHBY, 8, false); // an open junior job seen at the first check, nothing new this week
-        addFresher(KEKA, 3, true);
-        add(GREENHOUSE, 40, true);
-        add(ASHBY, 20, true);
-        add(LEVER, 5, true);
-        add(GREENHOUSE, 170, false);
+        addFresher(GREENHOUSE, 30, true);
+        addFresher(ASHBY, 14, false); // an open junior job seen at the first check, nothing new this week
+        addFresher(LEVER, 29, true);
+        addFresher(KEKA, 44, true);
+        add(GREENHOUSE, 23, true);
+        add(ASHBY, 15, true);
+        add(LEVER, 8, true);
+        add(KEKA, 17, true);
+        add(GREENHOUSE, 158, false);
         add(ASHBY, 115, false);
-        add(LEVER, 50, false);
-        add(KEKA, 192, false);
+        add(LEVER, 17, false);
+        add(KEKA, 153, false);
+
+        CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
+
+        // Fresher boards want 1,680 checks an hour against a share of 900, so they slow to 6 minutes.
+        assertThat(intervalOfFresher(plan, GREENHOUSE)).isEqualTo(360);
+        assertThat(intervalOfFresher(plan, ASHBY)).isEqualTo(360);
+        assertThat(intervalOf(plan, GREENHOUSE, true)).isEqualTo(360);
+        assertThat(intervalOf(plan, GREENHOUSE, false)).isEqualTo(1260);
+        assertThat(plan.fresherBoards()).isEqualTo(117);
+        assertThat(plan.hotBoards()).isEqualTo(63);
+        assertThat(plan.quietBoards()).isEqualTo(443);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000).isGreaterThan(2400);
+        assertWholeTicks(plan);
+    }
+
+    /** Fewer fresher boards fit their share, and keep the fastest interval. */
+    @Test
+    void aFewFresherBoardsAreCheckedEveryThreeMinutes() {
+        addFresher(GREENHOUSE, 30, false);
+        add(GREENHOUSE, 60, true);
+        add(GREENHOUSE, 300, false);
 
         CheckPlanner.Plan plan = CheckPlanner.plan(boards, 3000);
 
         assertThat(intervalOfFresher(plan, GREENHOUSE)).isEqualTo(180);
-        assertThat(intervalOfFresher(plan, ASHBY)).isEqualTo(180);
-        assertThat(intervalOfFresher(plan, KEKA)).isEqualTo(720);
         assertThat(intervalOf(plan, GREENHOUSE, true)).isEqualTo(180);
-        assertThat(intervalOf(plan, GREENHOUSE, false)).isEqualTo(1260);
-        assertThat(plan.fresherBoards()).isEqualTo(31);
-        assertThat(plan.hotBoards()).isEqualTo(65);
-        assertThat(plan.quietBoards()).isEqualTo(527);
-        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000).isGreaterThan(2700);
-        assertWholeTicks(plan);
+        assertThat(plan.checksPerHour()).isLessThanOrEqualTo(3000);
     }
 
     /** Issue #100: when hot boards are over their share, they slow down and fresher boards don't. */
