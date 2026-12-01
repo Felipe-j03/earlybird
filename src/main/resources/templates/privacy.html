@@ -3,9 +3,13 @@
 <head th:replace="~{fragments :: head('Privacy', false)}"></head>
 <body>
 <header th:replace="~{fragments :: nav}"></header>
-<main class="prose">
-  <h1>Privacy</h1>
-
+<main class="page wrap">
+  <div class="page-head">
+    <p class="kicker">Privacy</p>
+    <h1>What EarlyBird keeps, and for how long</h1>
+    <p>Only what it needs to send you good alerts. Your resume file is never stored.</p>
+  </div>
+  <section class="panel prose">
   <h2>What we store</h2>
   <ul>
     <li>Your Telegram user id, chat id, first name and username.</li>
@@ -39,6 +43,7 @@
   <h2>Deleting everything</h2>
   <p>Send <code>/delete</code> to the bot. It deletes your account, preferences, extracted resume facts, alerts and
     conversation state at once, plus your counters in Redis, and confirms. Nothing is kept.</p>
+  </section>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>
