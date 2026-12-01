@@ -3,6 +3,8 @@ package io.github.yuvrajtiwary.earlybird.web;
 import io.github.yuvrajtiwary.earlybird.config.ConditionalOnRole;
 import io.github.yuvrajtiwary.earlybird.config.EarlyBirdProperties;
 import io.github.yuvrajtiwary.earlybird.config.Role;
+import io.github.yuvrajtiwary.earlybird.telegram.Cards;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.core.env.Environment;
@@ -21,6 +23,8 @@ class WebController {
 
     private final PublicData data;
     private final String botUsername;
+    private final String publicBaseUrl;
+    private final String previewImage;
     private final ObjectProvider<BuildProperties> buildProperties;
     private final Environment environment;
 
@@ -28,14 +32,18 @@ class WebController {
             Environment environment) {
         this.data = data;
         this.botUsername = properties.telegram().botUsername();
+        this.publicBaseUrl = properties.publicBaseUrl().toString().replaceAll("/+$", "");
+        this.previewImage = new Cards(publicBaseUrl).url(Cards.Card.WELCOME);
         this.buildProperties = buildProperties;
         this.environment = environment;
     }
 
     @ModelAttribute
-    void common(Model model) {
+    void common(Model model, HttpServletRequest request) {
         model.addAttribute("telegramUrl", "https://t.me/" + botUsername);
         model.addAttribute("githubUrl", GITHUB);
+        model.addAttribute("pageUrl", publicBaseUrl + request.getServletPath());
+        model.addAttribute("previewImage", previewImage);
     }
 
     @GetMapping("/")
