@@ -54,8 +54,12 @@ You need **JDK 25**; the Maven wrapper fetches Maven. Docker is optional.
 
 ## Making a change
 
-1. **Open or pick an issue** and say you're working on it. For anything larger than a small fix, agree on the
-   approach in the issue first.
+1. **Open or pick an issue, and wait to be assigned.**
+   - Comment that you'd like to work on it, and start once a maintainer has assigned it to you. That way two people
+     never do the same work.
+   - If someone has already asked for it, or it's assigned, pick another one.
+   - If you stop, say so on the issue so someone else can take it.
+   - For anything larger than a small fix, agree on the approach in the issue first.
 2. **Branch** from `main`: `feat/<short-name>`, `fix/<short-name>` or `docs/<short-name>`.
 3. **Commit in small steps.**
    - Each commit should compile and pass its tests.
