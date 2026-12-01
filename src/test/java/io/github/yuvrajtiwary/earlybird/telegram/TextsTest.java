@@ -97,6 +97,23 @@ class TextsTest {
                 <i>New jobs still reach you as alerts the moment they go live.</i>""");
     }
 
+    /** Issue #102: with a prep link, each match offers a mock interview for that job, as the alert button does. */
+    @Test
+    void jobsOfferAMockInterviewForEachMatch() {
+        var prep = new io.github.yuvrajtiwary.earlybird.common.PrepLink(
+                "https://prep.example/new?role={title}&company={company}&skills={skills}");
+        String text = Texts.jobs(List.of(
+                openMatch("SDE I", "R&D Labs", "https://jobs.example/1", NOW.minus(Duration.ofDays(1))),
+                openMatch("Data Engineer", "Acme", "https://jobs.example/2", null)), NOW, prep);
+
+        assertThat(text).contains("72% match · posted 24 h ago · <a href=\"https://prep.example/new?role=SDE+I"
+                        + "&amp;company=R%26D+Labs&amp;skills=\">Mock interview ↗</a>\n",
+                "72% match · <a href=\"https://prep.example/new?role=Data+Engineer&amp;company=Acme&amp;skills=\">"
+                        + "Mock interview ↗</a>\n");
+        assertThat(HtmlBalance.unbalanced(text)).isEmpty();
+        assertThat(Texts.jobs(List.of(), NOW, prep)).doesNotContain("Mock interview");
+    }
+
     @Test
     void jobsWithNothingOpenSuggestsWideningTheSearch() {
         assertThat(Texts.jobs(List.of(), NOW)).contains("Nothing open matches", "/prefs");
