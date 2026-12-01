@@ -86,6 +86,17 @@ class TrafficLimitsTest {
         assertThat(get("/stats", "203.0.113.5", null).getStatus()).isEqualTo(200); // pages have their own bucket
     }
 
+    /** Issue #94: a job list shows up to 50 small logo tiles at once, so they share the page limits. */
+    @Test
+    void logoTilesInJobListsCountAsPages() throws Exception {
+        assertThat(TrafficLimits.kindOf("/logos/mini/acme.com.png")).isEqualTo(TrafficLimits.Kind.PAGE);
+        assertThat(TrafficLimits.kindOf("/logos/acme.com.png")).isEqualTo(TrafficLimits.Kind.IMAGE);
+        assertThat(TrafficLimits.kindOf("/cards/welcome.png")).isEqualTo(TrafficLimits.Kind.IMAGE);
+        for (int i = 0; i < 50; i++) {
+            assertThat(get("/logos/mini/acme" + i + ".com.png", "203.0.113.9", null).getStatus()).isEqualTo(200);
+        }
+    }
+
     @Test
     void telegramsPreviewFetcherSkipsTheAddressLimitForImagesButNotTheBudget() throws Exception {
         String telegram = "TelegramBot (like TwitterBot)";

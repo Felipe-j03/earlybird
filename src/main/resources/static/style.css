@@ -159,6 +159,7 @@ code {
   transition: color .2s, background .2s;
 }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--cloud); background: var(--glass-hover); }
+.nav-links a.external { color: var(--glow); }
 
 /* ------------------------------------------------------------------------------------------------- buttons */
 
@@ -197,6 +198,38 @@ code {
   flex: none;
 }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1.5rem; }
+/* The hero's buttons: Telegram and the source on top, the live feed right below Telegram. */
+.hero-actions { display: grid; grid-template-columns: repeat(2, max-content); }
+.hero-actions .button { justify-content: center; }
+.button.live {
+  color: var(--cloud);
+  background: rgba(242, 156, 176, .08);
+  border: 1px solid rgba(242, 156, 176, .45);
+}
+.button.live:hover { color: var(--cloud); background: rgba(242, 156, 176, .16); transform: translateY(-2px); }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: 1.3rem;
+  padding: .4rem .9rem;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  color: var(--cloud);
+  font-size: .9rem;
+  text-decoration: none;
+}
+.back-link:hover { color: var(--cloud); background: var(--glass-hover); }
+.prep-note {
+  margin: 0 0 1.5rem;
+  padding: .75rem 1rem;
+  border-left: 3px solid var(--glow);
+  border-radius: 0 12px 12px 0;
+  background: rgba(242, 156, 176, .07);
+  color: var(--muted);
+}
+.prep-note a { font-weight: 600; }
 .actions.center { justify-content: center; }
 
 /* ----------------------------------------------------------------------------------------- shared pieces */
@@ -353,7 +386,7 @@ code {
 }
 .preview span { color: #1B2440; font-weight: 800; font-size: 1.9rem; letter-spacing: -.04em; }
 .time { position: absolute; right: .8rem; bottom: .4rem; color: var(--muted); font-size: .72rem; }
-.keyboard { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .35rem; margin-top: .35rem; }
+.keyboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin-top: .35rem; }
 .keyboard span {
   padding: .5rem;
   border-radius: 10px;
@@ -434,17 +467,6 @@ code {
 }
 .feed li + li { border-top: 1px solid rgba(255, 255, 255, .06); }
 .feed li:hover { background: var(--glass); }
-.badge {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(242, 156, 176, .14);
-  color: var(--glow);
-  font-weight: 700;
-  font-size: 1.1rem;
-}
 .what { min-width: 0; display: flex; flex-direction: column; }
 .what .title {
   color: var(--cloud);
@@ -465,7 +487,7 @@ code {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
 .steps li { padding: 1.6rem 1.5rem 1.3rem; }
@@ -533,19 +555,99 @@ code {
 .chips.tech li { background: var(--glass); color: var(--cloud); border: 1px solid var(--edge); font-weight: 500; }
 .chips.tech { margin-bottom: 1.5rem; }
 
-.sibling {
-  display: flex;
+/* Fledgling, EarlyBird's sibling for mock interviews (issue #93): copy beside a glimpse of an interview. */
+.fledgling {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 2.2rem 2.4rem;
+  gap: 3rem;
+}
+.fledgling h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin-bottom: .8rem; }
+.ticks { list-style: none; margin: 1.2rem 0 0; padding: 0; }
+.ticks li { position: relative; padding-left: 1.9rem; margin: .55rem 0; }
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .3rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: rgba(242, 156, 176, .16);
+}
+/* The tick, drawn with borders: the CSP allows no data: images. */
+.ticks li::after {
+  content: "";
+  position: absolute;
+  left: .4rem;
+  top: .52rem;
+  width: .26rem;
+  height: .5rem;
+  border: solid var(--glow);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.interview {
+  margin: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
   border: 1px solid transparent;
   background:
-    linear-gradient(135deg, rgba(37, 48, 82, .96), rgba(27, 36, 64, .96)) padding-box,
-    linear-gradient(120deg, rgba(242, 156, 176, .75), rgba(169, 179, 200, .15) 55%, rgba(242, 156, 176, .45))
+    linear-gradient(160deg, #1A2342, #141C36) padding-box,
+    linear-gradient(140deg, rgba(242, 156, 176, .6), rgba(169, 179, 200, .12) 55%, rgba(242, 156, 176, .35))
       border-box;
+  box-shadow: var(--shadow);
 }
-.sibling p { margin: 0; max-width: 36rem; }
+.interview-bar {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .85rem 1.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  background: rgba(255, 255, 255, .03);
+}
+.interview-bar small { margin-left: auto; color: var(--muted); }
+.rec {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--glow);
+  animation: pulse 2.4s ease-out infinite;
+}
+.interview-body { padding: 1.3rem 1.3rem 1.4rem; }
+.q-label { margin: 0 0 .4rem; color: var(--glow); font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; }
+.question { font-size: 1.15rem; font-weight: 600; line-height: 1.4; margin: 0 0 1rem; }
+.answer {
+  margin: 0 0 1rem;
+  padding: .8rem 1rem;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(255, 255, 255, .05);
+  color: var(--muted);
+  font-style: italic;
+}
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 1rem;
+  border-radius: 14px;
+  background: rgba(242, 156, 176, .08);
+  border: 1px solid rgba(242, 156, 176, .22);
+}
+.feedback p { margin: 0; font-size: .95rem; }
+.score {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  border: 3px solid var(--glow);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.score small { font-size: .6em; color: var(--muted); margin-top: -.6rem; }
 
 .finale { padding-top: 6rem; text-align: center; }
 .finale .logo { width: min(260px, 62vw); height: auto; margin-bottom: 1.5rem; }
@@ -562,19 +664,67 @@ code {
 .page .panel { padding: 1.6rem 1.7rem; }
 .page h2 { font-size: 1.25rem; margin-bottom: 1rem; }
 
-.filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.5rem; }
-.filters a {
-  padding: .4rem .95rem;
-  border-radius: 999px;
-  border: 1px solid var(--edge);
-  background: var(--glass);
-  color: var(--cloud);
-  text-decoration: none;
-  font-size: .92rem;
-  transition: background .2s;
+
+/* /live's filters (issue #94): a GET form, so every view has its own link. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .9rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.2rem;
 }
-.filters a:hover { background: var(--glass-hover); color: var(--cloud); }
-.filters a.on { background: var(--glow); border-color: var(--glow); color: var(--navy); font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 10rem; }
+.field.grow { flex: 1 1 14rem; }
+.field span {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.field select, .field input {
+  height: 2.6rem;
+  padding: 0 .9rem;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: rgba(16, 23, 46, .7);
+  color: var(--cloud);
+  font: inherit;
+}
+.field select { padding-right: 2rem; }
+.field select option { background: var(--navy); color: var(--cloud); }
+.field input::placeholder { color: var(--muted); opacity: .8; }
+.field select:focus-visible, .field input:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.filter-actions { display: flex; align-items: center; gap: .9rem; height: 2.6rem; }
+.filter-actions .clear { color: var(--muted); font-size: .92rem; }
+
+/* A job's logo tile, or its role's icon when the company has no logo; and the role as a small chip. */
+.logo-tile, .genre-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 40px;
+  border-radius: 10px;
+  flex: none;
+}
+.logo-tile { background: #fff; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+.logo-tile img { display: block; width: 64px; height: 40px; }
+.genre-tile { background: rgba(242, 156, 176, .14); color: var(--glow); }
+.genre { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  stroke-linejoin: round; }
+.genre-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .05rem .55rem .05rem .4rem;
+  border-radius: 999px;
+  background: rgba(242, 156, 176, .12);
+  color: var(--glow-soft);
+  font-size: .82rem;
+}
+.genre-chip .genre { width: 14px; height: 14px; }
+.feed .meta { margin-top: .25rem; align-items: center; }
 
 .chart { display: block; width: 100%; height: auto; }
 .chart .bar { fill: var(--glow); }
@@ -668,7 +818,8 @@ td.value { color: var(--cloud); font-weight: 600; }
   .hero { grid-template-columns: 1fr; gap: 3.5rem; padding-top: 3rem; }
   .numbers, .features, .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pipeline li + li::before { display: none; }
-  .steps { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fledgling { grid-template-columns: 1fr; gap: 2rem; }
 }
 @media (max-width: 640px) {
   .nav-inner { flex-wrap: wrap; gap: .4rem .75rem; }
@@ -677,7 +828,13 @@ td.value { color: var(--cloud); font-weight: 600; }
   .features, .pipeline, .grid-2 { grid-template-columns: 1fr; }
   .numbers { gap: .75rem; }
   .tile { padding: 1.1rem 1rem; }
-  .sibling { flex-direction: column; align-items: flex-start; padding: 1.8rem 1.5rem; }
+  .steps { grid-template-columns: 1fr; }
+  .hero-actions { grid-template-columns: 1fr; }
+  .filter-bar { gap: .8rem; padding: 1rem; }
+  .field { flex: 1 1 calc(50% - .4rem); min-width: 0; }
+  .field.grow { flex-basis: 100%; }
+  .filter-actions { width: 100%; }
+  .filter-actions .button { flex: 1; justify-content: center; }
   .float-chip { right: 0; top: 4.6rem; }
   .feed li { grid-template-columns: auto minmax(0, 1fr); }
   .feed .when { grid-column: 2; text-align: left; }

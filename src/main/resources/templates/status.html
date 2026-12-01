@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: nav('/status')}"></header>
 <main id="content" tabindex="-1" class="page wrap">
   <div class="page-head">
+    <a th:replace="~{fragments :: back}"></a>
     <p class="kicker">Status</p>
     <h1>Is everything running?</h1>
     <p>The services EarlyBird depends on, and when it last checked the boards. Updated at most once a minute.</p>

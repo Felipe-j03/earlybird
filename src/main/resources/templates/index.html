@@ -9,10 +9,10 @@
       <p class="pill"><span class="live-dot" aria-hidden="true"></span>
         Live · watching <strong th:text="${home.boards()}">342</strong> job boards</p>
       <h1>Hear about new jobs <span class="glow-text">before everyone else.</span></h1>
-      <p class="lead">EarlyBird watches the careers pages of companies hiring in India around the clock. Minutes
-        after a job that fits you goes live, it sends you a Telegram alert with your match score and the skills
-        you're missing.</p>
-      <p class="actions">
+      <p class="lead">EarlyBird watches the careers pages of hundreds of tech companies around the clock, from
+        Indian startups to global names. Minutes after a job that fits you goes live, it sends you a Telegram alert
+        with your match score and the skills you're missing.</p>
+      <div class="actions hero-actions">
         <a class="button primary" th:href="${telegramUrl}">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
@@ -21,7 +21,9 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
           View the source</a>
-      </p>
+        <a class="button live" href="/live"><span class="live-dot" aria-hidden="true"></span>Browse live jobs
+          <span aria-hidden="true">→</span></a>
+      </div>
       <ul class="chips">
         <li>Matched to you</li>
         <li>Within minutes</li>
@@ -43,7 +45,9 @@
               Docker</p>
             <span class="time">09:41</span>
           </div>
-          <div class="keyboard"><span>Apply ↗</span><span>👍</span><span>👎</span></div>
+          <div class="keyboard">
+            <span>Apply ↗</span><span>Mock interview ↗</span><span>👍</span><span>👎</span>
+          </div>
         </div>
       </div>
       <p class="float-chip" aria-hidden="true"><span class="live-dot"></span>Sent 2 min after it went live</p>
@@ -72,48 +76,77 @@
     <div class="section-head split">
       <div>
         <p class="kicker">Just found</p>
-        <h2 id="found">The newest tech jobs in India</h2>
+        <h2 id="found">Fresh off the boards</h2>
+        <p class="muted">The newest tech roles, in India, remote and abroad.</p>
       </div>
       <a class="more" href="/live">Open the live feed →</a>
     </div>
     <ul class="feed panel">
-      <li th:each="p : ${latest}">
-        <span class="badge" aria-hidden="true"
-              th:text="${#strings.isEmpty(p.company()) ? '•'
-                : #strings.toUpperCase(#strings.substring(p.company(), 0, 1))}">S</span>
-        <span class="what">
-          <a class="title" th:href="${p.url()}" th:text="${p.title()}" rel="noopener nofollow">Backend Engineer</a>
-          <span class="where"><span th:text="${p.company()}">Stripe</span><span
-                th:unless="${#strings.isEmpty(p.location())}"
-                th:text="' · ' + ${p.location()}"> · Bengaluru</span></span>
-        </span>
-        <span class="when" th:text="${p.found()}">4 min ago</span>
-      </li>
+      <th:block th:each="p : ${latest}"><li th:replace="~{fragments :: job(${p}, '')}"></li></th:block>
     </ul>
   </section>
 
   <section class="section wrap" aria-labelledby="how">
     <div class="section-head">
       <p class="kicker">How it works</p>
-      <h2 id="how">Set it up once, then it watches for you</h2>
+      <h2 id="how">From a new job to a ready answer</h2>
     </div>
     <ol class="steps">
       <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
+        <span class="step-bar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
         <h3>Tell it what you want</h3>
         <p>Open the bot and pick your roles, cities and experience. Internships too, if you like.</p>
       </li>
       <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>
+        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span>
         <h3>Add your resume</h3>
         <p>Optional. EarlyBird keeps only your skills and years of experience, never the file.</p>
       </li>
       <li class="panel">
-        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
         <h3>Get the alert</h3>
         <p>Within minutes of a matching job going live, or in one digest at 20:00 IST.</p>
       </li>
+      <li class="panel">
+        <span class="step-bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i
+            class="on"></i></span>
+        <h3>Practice the interview</h3>
+        <p>Run a free AI mock interview for that role on <a th:href="${fledglingUrl}">Fledgling</a>, before the real
+          one.</p>
+      </li>
     </ol>
+  </section>
+
+  <section class="section wrap fledgling" aria-labelledby="practice">
+    <div class="fledgling-copy">
+      <p class="kicker">Then, the interview</p>
+      <h2 id="practice">Walk in having already answered it once</h2>
+      <p class="muted">Fledgling is EarlyBird's sibling. It runs a free AI mock interview for the role you're going
+        for, with questions written for the job and your resume, and honest feedback on every answer.</p>
+      <ul class="ticks">
+        <li>Questions for the exact role, tailored to your resume</li>
+        <li>Answer out loud or by typing, at your own pace</li>
+        <li>A score and specific coaching for each answer</li>
+      </ul>
+      <div class="actions">
+        <a class="button primary" th:href="${fledglingUrl}">Try a free mock interview <span
+            aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="interview" aria-hidden="true">
+      <div class="interview-bar">
+        <span class="rec"></span><strong>Fledgling</strong><small>Mock interview · Backend Engineer I</small>
+      </div>
+      <div class="interview-body">
+        <p class="q-label">Question 2 of 5 · Technical</p>
+        <p class="question">Tell me about an API you made faster. What did you measure first?</p>
+        <p class="answer">"I profiled the slow endpoint first, and found an N+1 query on the orders page…"</p>
+        <div class="feedback">
+          <span class="score">8<small>/10</small></span>
+          <p><b>Clear and specific.</b> Next time, give the latency before and after the fix.</p>
+        </div>
+      </div>
+    </figure>
   </section>
 
   <section class="section wrap" aria-labelledby="why">
@@ -127,8 +160,8 @@
         <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <h3>Straight from the source</h3>
-        <p>Greenhouse, Lever, Ashby and Keka boards of companies hiring in India. The busiest are checked every
-          3 minutes.</p>
+        <p>Greenhouse, Lever, Ashby and Keka boards of hundreds of companies, in India and around the world. The
+          busiest are checked every 3 minutes.</p>
       </div>
       <div class="panel feature">
         <svg class="icon tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -170,18 +203,6 @@
       <li>Testcontainers</li><li>GitHub Actions</li>
     </ul>
     <p><a class="more" th:href="${githubUrl}">Read the design and the code on GitHub →</a></p>
-  </section>
-
-  <section class="section wrap">
-    <div class="panel sibling">
-      <div>
-        <p class="kicker">Got the alert?</p>
-        <h2>Practice the interview</h2>
-        <p class="muted">Fledgling, EarlyBird's sibling, runs free AI mock interviews tailored to the role and your
-          resume, with scored feedback on every answer.</p>
-      </div>
-      <a class="button ghost" href="https://ai-mock-interview-dev2.vercel.app/">Try Fledgling ↗</a>
-    </div>
   </section>
 
   <section class="finale wrap" aria-labelledby="cta">

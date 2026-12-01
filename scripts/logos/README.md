@@ -21,8 +21,15 @@ java -Djava.awt.headless=true scripts/logos/LogoCards.java src/main/resources/bo
    - Anything under 150 px, or listed in `NAME_ONLY`, gets a name-only card, because an upscaled icon looks blurry.
    It runs on Windows because it uses the Segoe UI Semibold font for names.
 
+Then cut the small tiles the website's job lists show (issue #94): the card's logo, margins trimmed, on a 128×80 white
+tile of about 3 KB.
+
+```bash
+java -Djava.awt.headless=true scripts/logos/LogoThumbs.java src/main/resources/static/logos src/main/resources/static/logos/mini
+```
+
 Look at the result before committing. A contact sheet of the PNGs is the quickest check. Then bump
 `AlertFormatter.LOGO_VERSION`, because Telegram caches each preview URL. `LogoCardsTest` fails if a seed company
-has no card.
+has no card or no tile.
 
 Logos are trademarks of their owners. They're shown only to identify the company whose job is being announced.

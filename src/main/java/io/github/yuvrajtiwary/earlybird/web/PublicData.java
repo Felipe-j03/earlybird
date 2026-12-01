@@ -6,8 +6,8 @@ import io.github.yuvrajtiwary.earlybird.common.redis.RedisGuard;
 import io.github.yuvrajtiwary.earlybird.enrich.GeminiBudget;
 import io.github.yuvrajtiwary.earlybird.events.KafkaMonitor;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository;
-import io.github.yuvrajtiwary.earlybird.poller.CatchUp;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Count;
+import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.LiveQuery;
 import io.github.yuvrajtiwary.earlybird.persistence.PublicStatsRepository.Percentiles;
 import java.time.Clock;
 import java.time.Duration;
@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -34,8 +35,14 @@ public class PublicData {
 
     public record Home(int boards, int postings24h, int alerts7d, String p95Delivery) {}
 
+    /**
+     * A job on /live and the home page.
+     *
+     * @param roleLabel the role category's label, such as "Backend", or null when untagged or not a tech role
+     * @param logo      the company's small logo tile ({@code /logos/mini/<domain>.png}), or null if it has none
+     */
     public record LiveRow(String company, String title, String location, String tags, String role, String found,
-            String url, Instant firstSeenAt) {}
+            String url, Instant firstSeenAt, String roleLabel, String logo) {}
 
     /** One SVG bar, positioned in a 0..600 × 0..160 drawing. */
     public record Bar(String day, int value, int x, int y, int width, int height) {}
@@ -54,9 +61,12 @@ public class PublicData {
     private final ObjectProvider<GeminiBudget> gemini;
     private final Clock clock;
     private final Cache<String, Object> cache;
+    private final Set<String> logoDomains;
 
+    /** @param logoDomains the company domains with a logo tile under {@code static/logos/mini/} */
     public PublicData(PublicStatsRepository stats, ObjectProvider<KafkaMonitor> kafka, ObjectProvider<RedisGuard> redis,
-            ObjectProvider<GeminiBudget> gemini, Clock clock) {
+            ObjectProvider<GeminiBudget> gemini, Clock clock, Set<String> logoDomains) {
+        this.logoDomains = Set.copyOf(logoDomains);
         this.stats = stats;
         this.kafka = kafka;
         this.redis = redis;
@@ -81,29 +91,37 @@ public class PublicData {
 
     /** @param role a database role value, or null for all */
     public List<LiveRow> live(String role) {
-        return cached("live:" + role, () -> {
+        return live(LiveQuery.role(role));
+    }
+
+    /** The newest postings matching /live's filters (issue #94). */
+    public List<LiveRow> live(LiveQuery query) {
+        return cached("live:" + query, () -> {
             Instant now = clock.instant();
-            return stats.latest(role, LIVE_LIMIT).stream().map(p -> row(p, now)).toList();
+            return stats.latest(query, LIVE_LIMIT).stream().map(p -> row(p, now)).toList();
         });
     }
 
     /**
-     * The home page's list: the newest open postings in India that the tagger placed in a tech role. /live shows
-     * every posting, but most of the newest are sales or other roles, or abroad, which would misrepresent a product
-     * for tech jobs in India. Location uses catch-up's rule ({@link CatchUp#INDIA_LOCATION}).
+     * The home page's list: the newest open postings that the tagger placed in a tech role, wherever they are.
+     * /live shows every posting, but most of the newest are sales or other roles, which would misrepresent a
+     * product for tech jobs.
      */
-    public List<LiveRow> newestTechJobsInIndia() {
+    public List<LiveRow> newestTechJobs() {
         return cached("home:latest", () -> {
             Instant now = clock.instant();
-            return stats.latestIn(Format.ROLES.keySet(), CatchUp.INDIA_LOCATION, HOME_LATEST).stream()
-                    .map(p -> row(p, now)).toList();
+            LiveQuery tech = new LiveQuery(Format.ROLES.keySet(), null, false, false, false, null);
+            return stats.latest(tech, HOME_LATEST).stream().map(p -> row(p, now)).toList();
         });
     }
 
-    private static LiveRow row(PublicStatsRepository.LivePosting p, Instant now) {
+    private LiveRow row(PublicStatsRepository.LivePosting p, Instant now) {
+        String logo = p.domain() != null && logoDomains.contains(p.domain())
+                ? "/logos/mini/" + p.domain() + ".png" : null;
         return new LiveRow(p.company(), p.title(), p.location() == null ? "" : p.location(),
                 p.role() == null ? "tagging…" : Format.tags(p.seniority(), p.workMode(), p.minYears(), p.maxYears()),
-                p.role(), Format.ago(p.firstSeenAt(), now), p.url(), p.firstSeenAt());
+                p.role(), Format.ago(p.firstSeenAt(), now), p.url(), p.firstSeenAt(),
+                p.role() == null ? null : Format.ROLES.get(p.role()), logo);
     }
 
     public Stats stats() {

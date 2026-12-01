@@ -115,7 +115,15 @@ class TrafficLimits extends OncePerRequestFilter {
         response.getWriter().write(message);
     }
 
+    /**
+     * Cards and logo cards are images, with the tight image limits. The small logo tiles in job lists
+     * ({@code /logos/mini/}, about 3 KB, issue #94) count as pages: a list shows up to 50 of them at once, and each
+     * is cached for a year, so they would trip the image limits on a first visit without costing what an image does.
+     */
     static Kind kindOf(String path) {
+        if (path.startsWith("/logos/mini/")) {
+            return Kind.PAGE;
+        }
         return path.startsWith("/cards/") || path.startsWith("/logos/") ? Kind.IMAGE : Kind.PAGE;
     }
 
