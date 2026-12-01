@@ -152,19 +152,20 @@ If a setting is missing or wrong, startup stops with a list of every problem, ea
 
 ## Website and public API
 
-Read-only, no login, no JavaScript. Times are shown in IST.
+Read-only and no login, in the bot's navy and alpenglow look. The only JavaScript is a 20-line script on `/live` (issue #94) that applies filters as they change and refreshes the list without wiping a half-typed search. Without it, the page still works. Times are shown in IST.
 
 **Limits (issue #56).** The service runs on Render's free plan, which suspends it past 5 GB of outbound traffic a month. So:
 - **Per address:** pages and the API allow a burst of 60, then 1 a second. Card and logo images allow a burst of 30, then 1 every 10 seconds. Over that: `429` with `Retry-After`. Telegram's preview fetcher, which downloads each new card and logo, skips the image limit but counts toward the daily budget, so a burst of alerts keeps its logos.
 - **Everyone together:** about 20,000 page views and 500 images a day, with bursts on top. Past that: `503`, and the admin is told once a day.
 - **Never limited:** Telegram's webhook, `/internal/*` and `/actuator/*`.
+- **Logo tiles:** the small company logos in job lists (`/logos/mini/`, about 3 KB each, issue #94) count as pages, not images. A list shows up to 50 of them at once, which the image limits would refuse on a first visit.
 - **Caching:** versioned images are cached for a year (`immutable`), and the stylesheet for a day.
 - **Counts:** refusals show in `/actuator/prometheus` as `earlybird_web_refused_total`.
 
 | Page | Shows |
 |---|---|
-| `/` | the pitch, 3 steps, Open in Telegram, and live numbers: boards checked, new postings in 24 h, alerts in 7 days, p95 delivery time |
-| `/live` | the newest 50 open postings (`?role=backend` etc.), refreshing every minute |
+| `/` | the pitch, Open in Telegram and Browse live jobs, an example alert, live numbers (boards checked, new postings in 24 h, alerts in 7 days, p95 delivery time), the 5 newest tech jobs, 4 steps, and Fledgling for practicing the interview |
+| `/live` | the newest 50 open postings with each company's logo (or its role's icon), filtered by role, place (India, remote), level (fresher-friendly, internships) and a search: `?role=backend&where=india&level=fresher&q=java`. It refreshes every minute |
 | `/stats` | 14 days of postings and alerts (SVG bars), p50/p95 latency, alert relevance, top hiring companies, top skills in fresher-friendly jobs |
 | `/status` | database, Redis and Kafka status, the last successful check, Gemini budget left |
 | `/privacy` | what's stored, Gemini processing, retention, `/delete` |

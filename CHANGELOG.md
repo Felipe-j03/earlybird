@@ -31,6 +31,12 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   ([#89](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/89)).
 - The website is also at <https://earlybirdjobs.netlify.app>, a shorter address for sharing, which Netlify
   proxies to the app on Render ([#91](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/91)).
+- The live feed can be filtered by role, place (India or remote), level (fresher-friendly or internships) and a
+  search, and each job shows its company's logo, or an icon for its kind of work
+  ([#94](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/94)).
+- The website weaves in Fledgling, EarlyBird's sibling for mock interviews: a menu link, a step and a section on the
+  home page, and a line on the live feed. It also has a "Browse live jobs" button under "Open in Telegram", and a
+  "Back to home" link on every inner page ([#93](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/93)).
 
 ### Changed
 - The website has the bot's look: a navy night warming to an alpenglow dawn, with the logo drawn from the Telegram
@@ -38,6 +44,8 @@ for it. See [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-the-changelog).
   hood. The site is dark only, and still uses no images, scripts or external fonts
   ([#87](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/87),
   [#58](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/58)).
+- The home page lists the newest tech jobs from everywhere, and its copy no longer says India only, because the feed
+  covers India, remote and abroad ([#93](https://github.com/yuvrajtiwary-bitmesraece/earlybird/issues/93)).
 
 ### Fixed
 - The board validation CSV quotes company names and messages containing commas, quotes or line breaks

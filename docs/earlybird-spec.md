@@ -357,7 +357,7 @@ Rules:
   takes the bot's look from the Telegram cards: navy, cloud grey and alpenglow, dark only, with the logo and ridges as
   inline SVG, so pages still load no images, scripts or fonts. `/` also shows an example alert, the five newest postings
   in India that the tagger placed in a tech role (from `/live`'s cached list, so no extra query), how it works and an
-  "under the hood" section. The stylesheet is linked as `/style.css?v=N`, since browsers keep it for a day.*
+  "under the hood" section. The stylesheet is linked as `/style.css?v=N`, since browsers keep it for a day.* *Changed on 2026-12-01 (issues #93 and #94): `/` lists the newest tech jobs from anywhere, not only India, because the feed covers India, remote and abroad. It also points to `/live` under Open in Telegram and weaves in Fledgling, the mock-interview sibling. `/live` filters by role, place (India or remote), level (fresher-friendly or internships) and a search over company and title. Its rows show the company's logo tile, cut from the alert cards into `static/logos/mini/` at about 3 KB, or the role's icon. A 20-line script from the site replaces the meta refresh, so the minute's refresh never wipes a half-typed search and skips background tabs. It's the site's only JavaScript, and CSP-compliant.*
 - Security headers: CSP `default-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `frame-ancestors 'none'`.
 - Store UTC; show times in IST.
 
